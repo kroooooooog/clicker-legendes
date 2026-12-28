@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Tape sur les monstres, gagne de l’or et recrute ton équipe.">
 <meta name="theme-color" content="#17195a">
-<meta name="version" content="2026-12-28.1">
+<meta name="version" content="2026-12-28.2">
 <meta property="og:title" content="Clicker des légendes">
 <meta property="og:description" content="Tape sur les monstres, gagne de l’or et recrute ton équipe.">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
@@ -148,12 +148,29 @@ const HE=[
  {n:'Elon Musk',im:'elon',xl:'elon-xl',k:'#4c6b8f',c:l=>Math.ceil(1.35**(l-1)/3),d:l=>`départ avec ${f(startGold(l))} or`},
  {n:'Tesla',im:'tesla',xl:'tesla-xl',k:'#d23b4b',c:l=>l*2,mx:15,d:l=>`départ à la zone ${startZone(l)}`},
  {n:'Servantière',im:'servantiere',xl:'servantiere-xl',k:'#b04fc4',c:l=>l+1,d:l=>`+${25+l*5} % de dégâts par étoile`},
- {n:'Zelda',im:'zelda',k:'#6fb4ea',c:l=>l+1,d:l=>`+${l*15} % de dégâts par frappe`}];
+ {n:'Zelda',im:'zelda',k:'#6fb4ea',c:l=>l+1,d:l=>`+${l*15} % de dégâts par frappe`},
+ // v = valeur courte au niveau l, mx = niveau max. L'ordre ne doit pas changer : les sauvegardes s'y réfèrent.
+ {n:'Krog',k:'#7a4fd0',c:l=>l+1,v:l=>`+${l*6} %`,d:l=>`+${l*6} % de dégâts d’équipe`},
+ {n:'J7',k:'#5f7f9c',c:l=>l+1,v:l=>`×${dec(6+l*.5)}`,d:l=>`coups critiques ×${dec(6+l*.5)} au lieu de ×6`},
+ {n:'Chavvi',k:'#e0733a',c:l=>l*2,mx:24,v:l=>`${6+l} %`,d:l=>`${6+l} % de coups critiques au lieu de 6 %`},
+ {n:'Chloé',k:'#e36aa0',c:l=>l+1,v:l=>`+${l*25} %`,d:l=>`+${l*25} % d’or en ton absence`},
+ {n:'Khromz',k:'#2f9e8f',c:l=>l*2,mx:20,v:l=>`${l*2} %`,d:l=>`pouvoirs rechargés ${l*2} % plus vite`},
+ {n:'Loïc',k:'#4c8a3f',c:l=>l*2,mx:20,v:l=>`+${dec(l*.5)} s`,d:l=>`+${dec(l*.5)} s pour les pouvoirs qui durent`},
+ {n:'Abe',k:'#c9573a',c:l=>l*2,mx:35,v:l=>`${l*2} %`,d:l=>`persos ${l*2} % moins chers`},
+ {n:'Thierry',k:'#3f86d6',c:l=>l*2,mx:30,v:l=>`+${l} s`,d:l=>`+${l} s pour battre les boss`},
+ {n:'El Diablo',k:'#b3202c',c:l=>l*2,mx:30,v:l=>`−${l*2} %`,d:l=>`−${l*2} % de PV pour les boss`},
+ {n:'Jojo',k:'#c79a1e',c:l=>l*25,mx:5,v:l=>String(10-l),d:l=>`${10-l} monstres par zone au lieu de 10`},
+ {n:'T-shirt Balek',k:'#59607a',c:l=>l+1,v:l=>`+${50+l*5} %`,d:l=>`+${50+l*5} % de dégâts par glorification`},
+ {n:'Allah',k:'#d9b64a',c:l=>l+1,v:l=>`+${l*2} %`,d:l=>`+${l*2} % d’étoiles à l’ascension`}];
+const dec=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
+// Effets des héros 5 à 16
+const eTeam=()=>1+S.he[5]*.06,critX=()=>6+S.he[6]*.5,critP=()=>.06+S.he[7]*.01,eAway=()=>1+S.he[8]*.25,eCd=()=>1-S.he[9]*.02,eDur=()=>S.he[10]*.5,
+ disc=()=>1-S.he[11]*.02,bossT=()=>30+S.he[12],bossHp=()=>1-S.he[13]*.02,need=()=>10-S.he[14],glP=()=>.5+S.he[15]*.05,eAsc=()=>1+S.he[16]*.02;
 // xl : image avec son décor, montrée en grand à l'ouverture d'une boîte
 const face=(h,big)=>h.im?`<img class="${h.xl?'fr':''}" src="${big&&h.xl||h.im}.webp" alt="" draggable="false">`:`<em>${h.n[0]}</em>`;
 const startGold=l=>l?1000*4**(l-1):0,startZone=l=>1+2*l;
 // Glorifications : au 1er passage de 100, 110, 120… ; gl = nombre par perso, gz = plus haute zone déjà glorifiée
-const GP=.5,glZone=z=>z>=100&&z%10===0,glCost=i=>10*(S.gl[i]+1),glMul=i=>1+S.gl[i]*GP;
+const glZone=z=>z>=100&&z%10===0,glCost=i=>10*(S.gl[i]+1),glMul=i=>1+S.gl[i]*glP();
 const boxZone=z=>z>=50&&z%10===0,boxStars=z=>6*(z/10-4); // 6 × le rang du boss : 50 → 6, 60 → 12, 70 → 18
 const BIO=[
  {n:'Arène',s:['#1d3fae','#4aa3ee'],f:['#3a78d8','#2b59b8','#223f96'],k:'arena'},
@@ -191,7 +208,7 @@ function paint(z){const b=BIO[floor((z-1)/5)%5],[f1,f2,f3]=b.f;let o=`<linearGra
 const KEY='clicker-legendes-1';
 const zer=()=>Array(N).fill(0);
 const stat0=()=>({tap:0,crit:0,hit:0,kill:0,boss:0,fail:0,dps:0,lvl:0,gs:0,asc:0,se:0,ss:0,box:0,play:0,off:0,offg:0,since:0});
-const fresh=()=>({v:1,t:0,gold:0,lv:zer().fill(1,0,1),zone:1,max:1,kills:0,farm:false,souls:0,tot:0,best:1,cd:zer(),act:zer(),q:1,snd:true,he:[0,0,0,0,0],box:0,bx:0,rv:3,st:1,s:stat0(),pw:zer(),dm:zer(),rt:0,rk:0,gl:zer(),gz:0,ex:0}); // bx : plus haute zone dont la boîte a déjà été gagnée, toutes ascensions confondues
+const fresh=()=>({v:1,t:0,gold:0,lv:zer().fill(1,0,1),zone:1,max:1,kills:0,farm:false,souls:0,tot:0,best:1,cd:zer(),act:zer(),q:1,snd:true,he:HE.map(()=>0),box:0,bx:0,rv:3,st:1,s:stat0(),pw:zer(),dm:zer(),rt:0,rk:0,gl:zer(),gz:0,ex:0}); // bx : plus haute zone dont la boîte a déjà été gagnée, toutes ascensions confondues
 ;
 let refund=0,onzy=0,oldGl=0,elon=0; // rééquilibrage rv 1 : étoiles mises sur Elon Musk à l'ancien prix, rendues une seule fois
 const fix=d=>{refund=0;onzy=0;oldGl=0;elon=0;const f=fresh();if(d&&d.v===1)for(const k in f)if(typeof d[k]===typeof f[k]&&Array.isArray(d[k])===Array.isArray(f[k])&&(typeof d[k]!='number'||isFinite(d[k])))f[k]=Array.isArray(f[k])?f[k].map((z,i)=>Number.isFinite(d[k][i])?d[k][i]:z):typeof d[k]=='object'?Object.fromEntries(Object.entries(f[k]).map(([a,z])=>[a,Number.isFinite(d[k]?.[a])?d[k][a]:z])):d[k];
@@ -213,23 +230,23 @@ for(let i=11;i<N;i++)if(!H[i].base){const p=H[i-1],l=floor(Math.log(1+H[i].cost*
 const nextMs=l=>l<10?10:(floor(l/25)+1)*25, prevMs=l=>l<10?0:l<25?10:floor(l/25)*25;
 const starPct=()=>.25+S.he[3]*.05,soul=()=>1+S.souls*starPct();
 const hDps=i=>S.lv[i]*H[i].base*mult(S.lv[i])*soul()*glMul(i);
-const team=()=>{let s=0;for(let i=1;i<N;i++)s+=hDps(i);return s*(S.act[2]>0?2:1)};
+const team=()=>{let s=0;for(let i=1;i<N;i++)s+=hDps(i);return s*eTeam()*(S.act[2]>0?2:1)};
 const zelda=()=>1+S.he[4]*.15,tapD=()=>zelda()*(S.lv[0]*mult(S.lv[0])*soul()*(S.act[7]>0?5:1)+team()*.04*(S.act[7]>0?5:1));
-const G107=1.07,cost=(i,n)=>Math.ceil(H[i].cost*G107**S.lv[i]*(G107**n-1)/.07-1e-6);
-const maxN=i=>max(1,floor(Math.log(1+S.gold*.07/(H[i].cost*G107**S.lv[i]))/Math.log(G107)));
+const G107=1.07,cost=(i,n)=>Math.ceil(H[i].cost*disc()*G107**S.lv[i]*(G107**n-1)/.07-1e-6);
+const maxN=i=>max(1,floor(Math.log(1+S.gold*.07/(H[i].cost*disc()*G107**S.lv[i]))/Math.log(G107)));
 const qty=i=>{let n=S.q==='max'||S.q===0?maxN(i):S.q;while(n>1&&!S.q&&cost(i,n)>S.gold)n--;return n};
 const isBoss=()=>S.zone%5===0;
 const hpOf=z=>10*(z-1+1.55**(z-1));
 const goldOf=z=>max(1,hpOf(z)/12)*(z%5?1:3);
 const midas=()=>1+S.he[0]*.25,goldMul=()=>(S.act[4]>0?3:1)*midas();
-const ascZone=()=>max(30,S.st+10),soulsGain=()=>S.max<ascZone()?0:floor(((S.max-20)/5)**1.6*1.025**max(0,S.max-100));
+const ascZone=()=>max(30,S.st+10),soulsGain=()=>S.max<ascZone()?0:floor(((S.max-20)/5)**1.6*1.025**max(0,S.max-100)*eAsc());
 const U=['',' K',' M',' Md',' Bn',' Bd',' Tn'];
 function f(x){if(x<1000)return String(floor(x));const e=floor(Math.log10(x)/3+1e-9);if(e<U.length)return (x/1000**e).toLocaleString('fr-FR',{maximumFractionDigits:x/1000**e<100?1:0,useGrouping:false})+U[e];const p=floor(Math.log10(x));return (x/10**p).toFixed(2).replace('.',',')+'e'+p}
 // Aura : deux couronnes de flammes qui tournent, un halo qui bat et des braises
 {const fl=(n,a,b,k)=>{let d='';for(let i=0;i<n;i++){const t=i/n*6.283,u=6.283/n,h=b*(1-.16*(i%3)),P=(r,q)=>(100+r*Math.cos(q)).toFixed(1)+' '+(100+r*Math.sin(q)).toFixed(1);d+=(i?'L':'M')+P(a,t)+'Q'+P((a+h)/2,t+u*.15)+' '+P(h,t+u*(.5+k))+'Q'+P((a+h)/2,t+u*.62)+' '+P(a,t+u)}return d+'Z'};
 $('aura').innerHTML=`<svg class="f1" viewBox="0 0 200 200"><path d="${fl(15,62,99,.45)}" style="fill:var(--a1)"/></svg><svg class="f2" viewBox="0 0 200 200"><path d="${fl(12,56,90,-.45)}" style="fill:var(--a2)"/></svg><div class="halo"></div>`+Array.from({length:12},(x,i)=>`<b style="--x:${12+i*37%76}%;--s:${6+i%4*3}px;--d:${1.5+i%5*.35}s;--w:-${(i*.43).toFixed(2)}s"></b>`).join('')}
 function spawn(){dead=0;const z=S.zone,b=isBoss(),n=floor((z-1)/5),p=PAL[floor(random()*7)];
- m.mx=m.hp=hpOf(z)*(b?8:1);for(const e of[$('mon'),$('arena')])e.classList.toggle('dk',boxZone(z));$('arena').classList.toggle('bt',z<S.best);left=30;let nm,d;
+ m.mx=m.hp=hpOf(z)*(b?8*bossHp():1);for(const e of[$('mon'),$('arena')])e.classList.toggle('dk',boxZone(z));$('arena').classList.toggle('bt',z<S.best);left=bossT();let nm,d;
  if(b){const B=BOSS[n%5];nm=B[0];d=(typeof B[1]=='number'?MON[B[1]][1]:B[1])(...p)+(typeof B[1]=='number'?crown:'')}
  else{const M=MON[floor(random()*8)];nm=M[0];d=M[1](...p)}
  m.n=nm;$('mw').innerHTML=`<svg viewBox="-12 -18 224 216" aria-hidden="true"><ellipse cx="100" cy="190" rx="${b?96:78}" ry="11" fill="#10134a" opacity=".5"/>${b?d:`<g transform="translate(14 27) scale(.86)">${d}</g>`}</svg>`;
@@ -238,13 +255,13 @@ let bioNow=-1;function setZone(z){S.zone=z;const b=floor((z-1)/5)%5;if(b!==bioNo
 function hit(d){if(dead)return;m.hp-=d;if(m.hp<=0)die()}
 function die(){m.hp=0;dead=still?.1:.28;S.s.kill++;S.rk++;if(isBoss())S.s.boss++;const g=Math.ceil(goldOf(S.zone)*goldMul());S.gold+=g;S.tot+=g;float('+'+f(g),'gld',.5,.42);coins();beep(isBoss()?520:300,.12,'triangle');
  if(!still)$('mw').animate([{transform:'none',opacity:1},{transform:'scale(1.3,.3)',opacity:0}],{duration:260,fill:'forwards'});
- if(S.zone===S.max){S.kills++;if(isBoss()||S.kills>=10){S.max++;S.best=max(S.best,S.max);S.kills=0;if(glZone(S.zone)&&S.zone>S.gz)glorify();if(boxZone(S.zone)){const n=boxStars(S.zone);const nw=S.zone>S.bx;S.souls+=n;S.s.se+=n;if(nw){S.box++;S.bx=S.zone}say('+'+n+' étoiles'+(nw?' et une boîte !':' !'));save(1)}else if(isBoss())say('Boss vaincu !');if(!S.farm||isBoss()){S.farm=false;S.zone=S.max}}}}
+ if(S.zone===S.max){S.kills++;if(isBoss()||S.kills>=need()){S.max++;S.best=max(S.best,S.max);S.kills=0;if(glZone(S.zone)&&S.zone>S.gz)glorify();if(boxZone(S.zone)){const n=boxStars(S.zone);const nw=S.zone>S.bx;S.souls+=n;S.s.se+=n;if(nw){S.box++;S.bx=S.zone}say('+'+n+' étoiles'+(nw?' et une boîte !':' !'));save(1)}else if(isBoss())say('Boss vaincu !');if(!S.farm||isBoss()){S.farm=false;S.zone=S.max}}}}
 function afterDeath(){for(const a of $('mw').getAnimations())a.cancel();setZone(S.zone)}
-function tap(x,y,auto){if(dead)return;const cr=random()<(S.act[1]>0?.6:.06),d=tapD()*(cr?6:1);if(!auto)S.s.tap++;if(cr)S.s.crit++;S.s.hit=max(S.s.hit,d);S.dm[0]+=d;float(f(max(1,d)),cr?'crit':'',x,y);if(!auto)beep(cr?660:180+random()*40,.05,'square');
+function tap(x,y,auto){if(dead)return;const cr=random()<(S.act[1]>0?.6:0)+critP()*(S.act[1]>0?.4:1),d=tapD()*(cr?critX():1);if(!auto)S.s.tap++;if(cr)S.s.crit++;S.s.hit=max(S.s.hit,d);S.dm[0]+=d;float(f(max(1,d)),cr?'crit':'',x,y);if(!auto)beep(cr?660:180+random()*40,.05,'square');
  if(!still&&!auto)$('mon').animate([{scale:1},{scale:'.93 .9'},{scale:1}],110);hit(d)}
 function buy(i){const n=qty(i),c=cost(i,n);if(S.gold<c)return beep(110,.08,'square');const a=S.lv[i],wm=mult(a);S.gold-=c;S.lv[i]+=n;S.s.lvl+=n;S.s.gs+=c;beep(440,.07,'triangle');
  if(!a)say(H[i].n+' rejoint l’équipe !');else if(mult(S.lv[i])>wm)say(H[i].n+' : dégâts ×'+f(mult(S.lv[i])/wm+1e-6));if(i&&!still)hop(i);ui()}
-function skill(i){if(S.lv[i]<10||S.cd[i]>0)return;S.cd[i]=H[i].cd;S.pw[i]++;S.act[i]=H[i].t;hop(i);say(H[i].sk+(i===3?' !':''));beep(700,.2,'sawtooth');
+function skill(i){if(S.lv[i]<10||S.cd[i]>0)return;S.cd[i]=H[i].cd*eCd();S.pw[i]++;S.act[i]=H[i].t?H[i].t+eDur():0;hop(i);say(H[i].sk+(i===3?' !':''));beep(700,.2,'sawtooth');
  if(i===6)for(let j=1;j<N;j++)if(j!==6)S.cd[j]=max(0,S.cd[j]-30);
  if(i===8){const g=Math.ceil(goldOf(isBoss()?max(1,S.zone-1):S.zone)*goldMul()*15);S.gold+=g;S.tot+=g;float('+'+f(g),'gld',.5,.42);coins()}
  if(i===9&&!dead){const d=m.hp*.3;S.dm[9]+=d;shoot(9,2);float(f(d),'crit',.5,.4);hit(d)}
@@ -274,12 +291,12 @@ function uiH(){$('list').hidden=!!tab;{const t=S.gl.reduce((a,b)=>a+b,0);$('glb'
  $('box').hidden=!S.box;set($('box').lastChild,'Ouvrir'+(S.box>1?' ×'+S.box:''));if(!tab)return;
  set($('he').firstChild,'★ '+f(S.souls)+' étoile'+(S.souls>1?'s':''));set($('he').lastChild,'Dégâts ×'+soul().toLocaleString('fr-FR',{maximumFractionDigits:2})+' : chaque étoile donne +'+Math.round(starPct()*100)+' %'+(S.he[3]?', dont '+S.he[3]*5+' % grâce à Servantière':'')+'. Une étoile dépensée ici ne compte plus dans ce bonus.');
  HE.forEach((h,i)=>{const c=D[i],l=S.he[i],mxd=l>=(h.mx||1/0);c.e.classList.toggle('off',!l);set(c.l,l?'Niv. '+l:'');const t=h.d(l||1);
-  set(c.p,l?t[0].toUpperCase()+t.slice(1)+(mxd?'':' → '+h.d(l+1).match(h.n==='Elon Musk'?/[\d,]+.*(?= or)/:/\+?\d+( %)?/)[0]):'Au niveau 1 : '+t);
+  set(c.p,l?t[0].toUpperCase()+t.slice(1)+(mxd?'':' → '+(h.v?h.v(l+1):h.d(l+1).match(h.n==='Elon Musk'?/[\d,]+.*(?= or)/:/\+?\d+( %)?/)[0])):'Au niveau 1 : '+t);
   set(c.c,!l?'Boîte':mxd?'Max':'★ '+f(h.c(l)));set(c.q,l&&!mxd?'+1 niv.':l?'':'dès la zone 50');c.b.setAttribute('aria-disabled',!l||mxd||S.souls<h.c(l))})}
 function ui(){uiH();$('opt').classList.toggle('w',ready&&!cloudOk&&S.best>=20&&Date.now()-S.ex>864e5&&Date.now()-boot>2e4);$('skills').classList.toggle('more',S.lv.some((l,i)=>i>5&&l));set($('goldv'),f(S.gold));set($('dps'),f(team())+' dégâts/s · '+f(max(1,tapD()))+' /frappe');
- set($('zn'),BIO[floor((S.zone-1)/5)%5].n+' · Zone '+S.zone);set($('zk'),isBoss()?'Boss':S.zone===S.max?S.kills+'/10':'Terminée');
+ set($('zn'),BIO[floor((S.zone-1)/5)%5].n+' · Zone '+S.zone);set($('zk'),isBoss()?'Boss':S.zone===S.max?S.kills+'/'+need():'Terminée');
  $('prev').disabled=S.zone<=1;$('next').disabled=S.zone>=S.max;$('boss').hidden=!(S.farm&&S.max%5===0&&S.zone!==S.max);
- $('hpi').style.transform=`scaleX(${max(0,m.hp/m.mx)})`;set($('hpt'),m.n+' · '+f(Math.ceil(max(0,m.hp)))+' PV');$('tbar').hidden=!isBoss();if(isBoss())$('ti').style.transform=`scaleX(${max(0,left/30)})`;
+ $('hpi').style.transform=`scaleX(${max(0,m.hp/m.mx)})`;set($('hpt'),m.n+' · '+f(Math.ceil(max(0,m.hp)))+' PV');$('tbar').hidden=!isBoss();if(isBoss())$('ti').style.transform=`scaleX(${max(0,left/bossT())})`;
  H.forEach((h,i)=>{const c=C[i],l=S.lv[i],n=qty(i),k=cost(i,n);c.e.classList.toggle('off',!l);set(c.l,l?'Niv. '+l:'À recruter');
   set(c.p,i?(l?f(hDps(i))+' dégâts/s':h.sk+' : '+h.d):f(l*mult(l)*soul()*zelda())+' par frappe');c.m.style.transform=`scaleX(${(l-prevMs(l))/(nextMs(l)-prevMs(l))})`;
   set(c.c,f(k));set(c.q,l?'+'+n+' niv.':'Recruter');c.b.setAttribute('aria-disabled',S.gold<k);
@@ -292,7 +309,7 @@ function glorify(){S.gz=S.zone;const p=H.map((h,i)=>i).filter(i=>i&&S.lv[i]);if(
 // déplace vers i une glorification du perso le moins fort
 const glFrom=i=>S.gl.map((g,j)=>j).filter(j=>j&&j!==i&&S.gl[j]).sort((a,b)=>hDps(a)-hDps(b))[0];
 function glMove(i){const j=glFrom(i),c=glCost(i);if(!j||S.souls<c||!S.lv[i])return beep(110,.08,'square');S.souls-=c;S.s.ss+=c;S.gl[j]--;S.gl[i]++;beep(440,.07,'triangle');save(1);ui();glory(1)}
-function glory(keep){const y=$('dlg').scrollTop,t=S.gl.reduce((a,b)=>a+b,0);open_(`<h2>Glorifications</h2><p>${t?`Tu en as <b>${t}</b>. Chacune donne +50 % de dégâts à son perso.`:'Bats le boss de la zone 100 pour gagner la première.'} Prochaine : zone ${max(100,S.gz+10)}.</p><p>« Déplacer ici » prend une glorification au perso le moins fort. Il te reste <b>★ ${f(S.souls)}</b>.</p>${H.map((h,i)=>i&&(S.lv[i]||S.gl[i])?`<div class="gr"><span><b>${h.n}</b><br>${S.gl[i]?`${S.gl[i]} · +${S.gl[i]*50} %`:'Aucune'}</span><button data-g="${i}" ${S.lv[i]&&glFrom(i)&&S.souls>=glCost(i)?'':'disabled'}>Déplacer ici<br>★ ${glCost(i)}</button></div>`:'').reverse().join('')}<button data-a="x">Fermer</button>`);if(keep)$('dlg').scrollTop=y}
+function glory(keep){const y=$('dlg').scrollTop,t=S.gl.reduce((a,b)=>a+b,0);open_(`<h2>Glorifications</h2><p>${t?`Tu en as <b>${t}</b>. Chacune donne +${Math.round(glP()*100)} % de dégâts à son perso.`:'Bats le boss de la zone 100 pour gagner la première.'} Prochaine : zone ${max(100,S.gz+10)}.</p><p>« Déplacer ici » prend une glorification au perso le moins fort. Il te reste <b>★ ${f(S.souls)}</b>.</p>${H.map((h,i)=>i&&(S.lv[i]||S.gl[i])?`<div class="gr"><span><b>${h.n}</b><br>${S.gl[i]?`${S.gl[i]} · +${Math.round(S.gl[i]*glP()*100)} %`:'Aucune'}</span><button data-g="${i}" ${S.lv[i]&&glFrom(i)&&S.souls>=glCost(i)?'':'disabled'}>Déplacer ici<br>★ ${glCost(i)}</button></div>`:'').reverse().join('')}<button data-a="x">Fermer</button>`);if(keep)$('dlg').scrollTop=y}
 function unbox(){if(!S.box)return;const nv=HE.map((h,i)=>i).filter(i=>!S.he[i]),p=nv.length?nv:HE.map((h,i)=>i).filter(i=>!HE[i].mx||S.he[i]<HE[i].mx),i=p[floor(random()*p.length)],h=HE[i],nw=!S.he[i];S.box--;S.he[i]++;S.s.box++;save(1);ui();beep(520,.3,'triangle');
  open_(`<div class="ub"><div class="pic ${h.xl?'xl':''}" id="ubp" style="background:${h.k}">${face(h,1)}</div><h2>${h.n}</h2><p><b>${nw?'Nouveau héros !':'Niveau '+S.he[i]}</b><br>${h.d(S.he[i])}</p></div>${S.box?`<button class="g" data-a="box">Ouvrir la suivante (${S.box})</button>`:''}<button ${S.box?'class="l"':'class="g"'} data-a="x">Continuer</button>`);
  if(!still)$('ubp').animate([{transform:'scale(.1) rotate(-25deg)'},{transform:'scale(1.25) rotate(6deg)',offset:.6},{transform:'none'}],520)}
@@ -332,13 +349,13 @@ $('boss').onclick=()=>{S.farm=false;setZone(S.max)};
 let acc=0,at=zer();
 function step(dt){S.s.play+=dt;S.rt+=dt;for(let i=1;i<N;i++){S.act[i]=max(0,S.act[i]-dt);S.cd[i]=max(0,S.cd[i]-dt)}
  if(dead){dead-=dt;if(dead<=0)afterDeath();return}
- const T=team(),x2=S.act[2]>0?2:1;S.s.dps=max(S.s.dps,T);for(let i=1;i<N;i++)S.dm[i]+=hDps(i)*x2*dt;
+ const T=team(),x2=S.act[2]>0?2:1;S.s.dps=max(S.s.dps,T);for(let i=1;i<N;i++)S.dm[i]+=hDps(i)*eTeam()*x2*dt;
  hit(T*dt);if(dead)return;
  if(S.act[5]>0){acc+=dt*12;while(acc>=1&&!dead){acc--;tap(.35+random()*.3,.35+random()*.2,1)}acc=min(acc,2)}
  for(let i=1;i<N;i++)if(S.lv[i]&&(at[i]-=dt)<=0){at[i]=1+random()*.6;hop(i);shoot(i)}
  if(isBoss()&&!dead){if(!(S.act[10]>0))left-=dt;if(left<=0){S.s.fail++;say('Le boss s’échappe !');S.farm=true;setZone(S.zone-1)}}}
-function away(sec){sec=min(sec,28800);const d=team();for(let i=1;i<N;i++){S.cd[i]=max(0,S.cd[i]-sec);S.act[i]=0}if(!d||sec<5)return 0;const z=isBoss()?max(1,S.zone-1):S.zone,g=floor(goldOf(z)*sec/(hpOf(z)/d+.4)*.5*midas());S.gold+=g;S.tot+=g;S.s.off+=sec;S.s.offg+=g;return g}
-function back(sec){const g=away(sec);left=30;if(g&&sec>60&&!$('dlg').open)open_(`<h2>Te revoilà !</h2><p>Ton équipe a gagné <b>${f(g)} or</b> pendant ton absence.</p><button class="g" data-a="x">Encaisser</button>`)}
+function away(sec){sec=min(sec,28800);const d=team();for(let i=1;i<N;i++){S.cd[i]=max(0,S.cd[i]-sec);S.act[i]=0}if(!d||sec<5)return 0;const z=isBoss()?max(1,S.zone-1):S.zone,g=floor(goldOf(z)*sec/(hpOf(z)/d+.4)*.5*midas()*eAway());S.gold+=g;S.tot+=g;S.s.off+=sec;S.s.offg+=g;return g}
+function back(sec){const g=away(sec);left=bossT();if(g&&sec>60&&!$('dlg').open)open_(`<h2>Te revoilà !</h2><p>Ton équipe a gagné <b>${f(g)} or</b> pendant ton absence.</p><button class="g" data-a="x">Encaisser</button>`)}
 setTimeout(()=>{if(!cloudOk&&!devOk&&!$('dlg').open)saves()},25e3);
 function news(){const p=[];
  if(refund)p.push(`Elon Musk coûte bien moins cher : tu récupères <b>${f(refund)} étoiles</b> et tu gardes ses niveaux.`);
