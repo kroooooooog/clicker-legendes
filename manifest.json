@@ -1,0 +1,1 @@
+{"name": "Clicker des légendes", "short_name": "Légendes", "lang": "fr", "start_url": "./", "display": "standalone", "background_color": "#17195a", "theme_color": "#17195a", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
