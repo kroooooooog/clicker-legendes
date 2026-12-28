@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Tape sur les monstres, gagne de l’or et recrute ton équipe.">
 <meta name="theme-color" content="#17195a">
-<meta name="version" content="2026-12-28.2">
+<meta name="version" content="2026-12-28.4">
 <meta property="og:title" content="Clicker des légendes">
 <meta property="og:description" content="Tape sur les monstres, gagne de l’or et recrute ton équipe.">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
@@ -66,6 +66,11 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .dmg{font:400 22px/1 var(--t);text-shadow:0 2px 0 #10134a,0 0 4px #10134a;white-space:nowrap}.crit{font-size:36px;color:var(--gold)}.gld{color:var(--gold);font-size:19px}
 #boss{position:absolute;right:10px;top:122px;z-index:5;background:var(--red);border-radius:14px;padding:10px 12px;font:400 15px/1.1 var(--t);min-height:44px;box-shadow:0 4px 0 #a01733}
 #box{position:absolute;left:10px;top:122px;z-index:5;background:var(--gold);color:#3b2000;border-radius:14px;padding:6px 12px 8px;font:400 15px/1.1 var(--t);box-shadow:0 4px 0 var(--goldd);animation:idle 1s infinite}#box svg{display:block;width:44px;height:36px;margin:0 auto 2px}
+.gm{width:1.15em;height:1.15em;vertical-align:-.2em}
+#psb,#gmb{position:absolute;top:50px;z-index:6;width:46px;height:44px;border-radius:13px;background:#10134acc;padding:2px 0;font:400 13px/1 var(--t);display:grid;justify-items:center;align-content:center;gap:1px}#psb{left:6px}#gmb{right:6px}#psb svg{width:25px;height:25px}#gmb .gm{width:21px;height:21px}
+#psb.w::after{content:'';position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:var(--red);border:2px solid #fff}
+#dbl{position:absolute;right:6px;top:116px;z-index:5;background:var(--gold);color:#3b2000;border-radius:8px;padding:3px 5px;font:900 13px/1 Nunito,system-ui,sans-serif}
+#gift{position:absolute;left:0;top:33%;width:56px;height:56px;padding:0;background:none;z-index:7;touch-action:none}#gift svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px #0006)}
 #msg{position:absolute;left:0;right:0;top:36%;z-index:7;text-align:center;font:400 clamp(30px,8vw,50px)/1.05 var(--t);text-shadow:0 3px 0 #10134a,0 0 14px #10134a;pointer-events:none;opacity:0;padding:0 16px}
 </style>
 <section id="arena" aria-label="Arène : tape sur le monstre">
@@ -75,6 +80,8 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 <button class="ico" id="snd" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndw" d="M17 8.500a5 5 0 010 7"/></svg></button>
 <button class="ico" id="opt" aria-label="Menu et ascension"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 <div class="zone"><button id="prev" aria-label="Zone précédente">‹</button><div><b id="zn"></b><span id="zk"></span></div><button id="next" aria-label="Zone suivante">›</button></div>
+<button id="psb" hidden aria-label="Pass et missions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 13l-3 9 5-2 3 3 3-8zM18 13l3 9-5-2-3 3-3-8z" fill="#ff5f7a"/><circle cx="12" cy="9" r="8" fill="#ffcb3d"/><path d="M12 4l1.500 3.200 3.500.4-2.600 2.400.7 3.500L12 11.800 8.900 13.500l.7-3.500L7 7.600l3.500-.4z" fill="#fff"/></svg><b></b></button>
+<button id="gmb" hidden aria-label="Boutique de gemmes"></button><div id="dbl" hidden></div><button id="gift" hidden aria-label="Attraper le cadeau"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M6 24h44v26H6z" fill="#ff4f7d"/><path d="M3 15h50v11H3z" fill="#ff86a8"/><path d="M23 15h10v35H23z" fill="#ffe08a"/><path d="M28 15C16 15 12 3 20 3c5 0 8 7 8 12 0-5 3-12 8-12 8 0 4 12-8 12z" fill="none" stroke="#ffe08a" stroke-width="5"/></svg></button>
 <button id="box" hidden><svg viewBox="0 0 44 36" aria-hidden="true"><path d="M4 16Q4 4 16 4h12q12 0 12 12z" fill="#b8562a"/><path d="M4 16h36v17H4z" fill="#8f3b1c"/><path d="M4 15h36v4H4zM10 5h4v28h-4zM30 5h4v28h-4z" fill="#ffe99a"/><rect x="18" y="12" width="8" height="11" rx="2" fill="#fff"/></svg><span></span></button>
 <button id="boss" hidden>Défier<br>le boss</button>
 <div id="vig"></div><div id="mon"><div id="aura" aria-hidden="true"></div><div id="mw"></div></div>
@@ -94,17 +101,17 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 <div id="bar"><div id="skills"></div></div>
 <style>
 #shop{background:var(--panel);overflow-y:auto;overscroll-behavior:contain;padding:0 12px 20px}
-.qty{position:sticky;top:-1px;z-index:2;background:var(--panel);display:flex;align-items:center;gap:6px;padding:7px 0 6px}
-.qty b{flex:1;font:400 20px/1 var(--t)}.qty button{height:44px;min-width:48px;border-radius:12px;background:#10134a;font:400 15px var(--t)}.qty button[aria-pressed=true]{background:#fff;color:#17195a}
-#he{margin:0 0 8px;font-size:14px;color:var(--soft)}#he b{font:400 20px/1.2 var(--t);color:var(--gold);display:block}
-.pic em{position:absolute;inset:0;display:grid;place-items:center;font:400 36px/1 var(--t);color:#fff}.h.off .pic em{opacity:.35}
+.qty{position:sticky;top:-1px;z-index:2;background:var(--panel);display:flex;align-items:center;gap:4px;padding:7px 0 6px}
+.qty b{flex:1;font:400 20px/1 var(--t)}.qty button{height:44px;flex:0 1 46px;padding:0;border-radius:12px;background:#10134a;font:400 15px var(--t)}.qty button[aria-pressed=true]{background:#fff;color:#17195a}
+#he,#rh{margin:0 0 8px;font-size:14px;color:var(--soft)}#he b,#rh b{font:400 20px/1.2 var(--t);color:var(--gold);display:block}
+.pic em{position:absolute;inset:0;display:grid;place-items:center;font:400 36px/1 var(--t);color:#fff}.h.off .pic em{opacity:.35}#rlist .off .pic svg{filter:brightness(0);opacity:.4}
 #hlist .pic img{height:122px;top:-3px}#hlist .pic .fr{height:100%;top:0}#hlist .off .fr{filter:brightness(.18) grayscale(1);opacity:1}.ub{text-align:center}.ub .pic{width:120px;height:120px;margin:6px auto 14px;border-radius:26px}.ub em{font-size:68px}.ub .pic img{height:100%;top:0;padding:6px}.ub .xl{width:100%;height:auto;aspect-ratio:884/620;border-radius:20px}.ub .xl img{padding:0;width:100%}
-.qty .tab{font-size:17px;padding:0 13px}.qty i{flex:1}
+.qty .tab{font-size:16px;padding:0 9px;flex:none}.qty i{flex:1 1 0}@media(max-width:385px){.qty .tab{font-size:14px;padding:0 6px}}#rlist .pic svg{padding:5px}#rlist .buy.on{background:#fff;color:#17195a;box-shadow:0 4px 0 #9aa5e6}
 .h{display:grid;grid-template-columns:54px minmax(0,1fr) 108px;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:6px 7px 7px;margin-bottom:6px}
 .pic{height:54px;border-radius:13px;overflow:hidden;position:relative}.pic img{position:absolute;left:50%;top:3px;transform:translateX(-50%);height:225px;max-width:none}
 #h6 .pic img{top:-14px}#h10 .pic img{height:100%;top:0}.pic svg{width:100%;height:100%}
 #glb{width:100%;min-height:44px;border-radius:14px;background:#ffcb3d26;color:var(--gold);box-shadow:inset 0 0 0 2px #ffcb3d80;font:400 16px var(--t);margin-bottom:6px}.h.au .pic{box-shadow:0 0 0 2px var(--gold);overflow:visible}.h.au .pic img{border-radius:0}.h.au .pic{clip-path:inset(-3px round 15px)}.h.au .pic::after{content:'★'attr(data-n);position:absolute;right:0;bottom:0;background:var(--gold);color:#3b2000;font:900 13px/1 Nunito,system-ui,sans-serif;padding:3px 5px;border-radius:8px 0 12px 0}
-.gr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #dfe3fa;font-size:15px;line-height:1.3}dialog .gr button{width:auto;min-width:128px;margin:0;font-size:15px;line-height:1.15;padding:6px 10px}
+.gr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #dfe3fa;font-size:15px;line-height:1.3}dialog .gr button{flex:none;width:auto;min-width:128px;margin:0;font-size:15px;line-height:1.15;padding:6px 10px}
 .h.off .pic img{filter:brightness(0);opacity:.45}
 .h b{font:400 18px/1.1 var(--t);display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}.h b span{font:900 13px Nunito,system-ui,sans-serif;color:var(--gold)}
 .h p{margin:1px 0 4px;font-size:13px;line-height:1.2;color:var(--soft)}
@@ -118,9 +125,13 @@ dialog button{width:100%;min-height:48px;border-radius:14px;background:#2f38a4;c
 .db{display:grid;grid-template-columns:1fr auto;margin:7px 0;font-size:15px}.db i{grid-column:1/3;height:9px;border-radius:5px;background:#e3e6fb;overflow:hidden}.db u{display:block;height:100%;border-radius:5px}
 dialog textarea{width:100%;border:2px solid #c3caf2;border-radius:12px;background:#f3f5ff;color:#17195a;font:700 16px/1.3 ui-monospace,Menlo,monospace;padding:8px 10px;resize:none;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 #opt{position:relative}#opt.w::after{content:'';position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:var(--red);border:2px solid #fff}
+.gt{font-size:18px}.gt b{font:400 26px/1 var(--t);margin:0 4px}.mb{display:block;height:9px;border-radius:5px;background:#e3e6fb;overflow:hidden;margin:5px 0}.mb u{display:block;height:100%;background:#3fb8f0;border-radius:5px}
+.mi{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 0;border-bottom:1px solid #dfe3fa;font-size:15px;line-height:1.3}.mi .mb,.mi small{grid-column:1/3}.mi small{font-size:13px;color:#50568c}.mi.ok{color:#50568c}.mi.ok u{background:#2fae72}
+.pr{display:flex;gap:8px;overflow-x:auto;margin:12px -22px 4px;padding:2px 22px 8px;overscroll-behavior-x:contain}.pr div{flex:0 0 84px;height:92px;border-radius:14px;background:#eef0ff;border-top:7px solid var(--c);padding:6px 4px;text-align:center;font-size:13px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:3px}.pr b{font:400 20px/1 var(--t)}.pr .rdy{background:#fff2c4;box-shadow:inset 0 0 0 2px #ffcb3d}.pr .got{background:#d8dcef;color:#50568c}.pr small{font-size:13px}
+#team .sk img{filter:sepia(1) saturate(3.4) hue-rotate(-8deg) brightness(1.12) drop-shadow(0 0 3px #ffb400)}.h.sk .pic img{filter:sepia(1) saturate(3.4) hue-rotate(-8deg) brightness(1.12)}
 dialog .g{background:var(--gold);color:#3b2000}dialog .l{background:#e8ebff;color:#17195a}dialog button:disabled{background:#d9dcef;color:#5b608c}
 </style>
-<section id="shop" aria-label="Recrutement"><div class="qty"><button class="tab" id="tp">Persos</button><button class="tab" id="th">Héros</button><i></i><button data-q="1">×1</button><button data-q="10">×10</button><button data-q="max">Max</button></div><button id="glb" hidden></button><div id="list"></div><div id="hl" hidden><p id="he"><b></b><span></span></p><div id="hlist"></div></div></section>
+<section id="shop" aria-label="Recrutement"><div class="qty"><button class="tab" id="tp">Persos</button><button class="tab" id="th" hidden>Héros</button><button class="tab" id="tr" hidden>Reliques</button><i></i><button data-q="1">×1</button><button data-q="10">×10</button><button data-q="25">×25</button><button data-q="max">Max</button></div><button id="glb" hidden></button><div id="list"></div><div id="hl" hidden><p id="he"><b></b><span></span></p><div id="hlist"></div></div><div id="rlb" hidden><p id="rh"><b></b><span></span></p><div id="rlist"></div></div></section>
 </div>
 <dialog id="dlg"><div id="dc"></div></dialog>
 <script>
@@ -146,26 +157,52 @@ for(let i=9;i<N;i++)H[i].cost=H[i-1].cost*(i===10?1e15:10**(i-4)); // après La 
 const HE=[
  {n:'Midas',im:'midas',xl:'midas-xl',k:'#d99a12',c:l=>l+1,d:l=>`+${l*25} % d’or par monstre`},
  {n:'Elon Musk',im:'elon',xl:'elon-xl',k:'#4c6b8f',c:l=>Math.ceil(1.35**(l-1)/3),d:l=>`départ avec ${f(startGold(l))} or`},
- {n:'Tesla',im:'tesla',xl:'tesla-xl',k:'#d23b4b',c:l=>l*2,mx:15,d:l=>`départ à la zone ${startZone(l)}`},
+ {n:'Hosni',im:'tesla',xl:'tesla-xl',k:'#d23b4b',c:l=>l*2,mx:15,mm:22,d:l=>`départ à la zone ${startZone(l)}`},
  {n:'Servantière',im:'servantiere',xl:'servantiere-xl',k:'#b04fc4',c:l=>l+1,d:l=>`+${25+l*5} % de dégâts par étoile`},
  {n:'Zelda',im:'zelda',k:'#6fb4ea',c:l=>l+1,d:l=>`+${l*15} % de dégâts par frappe`},
  // v = valeur courte au niveau l, mx = niveau max. L'ordre ne doit pas changer : les sauvegardes s'y réfèrent.
  {n:'Krog',k:'#7a4fd0',c:l=>l+1,v:l=>`+${l*6} %`,d:l=>`+${l*6} % de dégâts d’équipe`},
  {n:'J7',k:'#5f7f9c',c:l=>l+1,v:l=>`×${dec(6+l*.5)}`,d:l=>`coups critiques ×${dec(6+l*.5)} au lieu de ×6`},
- {n:'Chavvi',k:'#e0733a',c:l=>l*2,mx:24,v:l=>`${6+l} %`,d:l=>`${6+l} % de coups critiques au lieu de 6 %`},
+ {n:'Chavvi',k:'#e0733a',c:l=>l*2,mx:24,mm:40,v:l=>`${6+l} %`,d:l=>`${6+l} % de coups critiques au lieu de 6 %`},
  {n:'Chloé',k:'#e36aa0',c:l=>l+1,v:l=>`+${l*25} %`,d:l=>`+${l*25} % d’or en ton absence`},
- {n:'Khromz',k:'#2f9e8f',c:l=>l*2,mx:20,v:l=>`${l*2} %`,d:l=>`pouvoirs rechargés ${l*2} % plus vite`},
- {n:'Loïc',k:'#4c8a3f',c:l=>l*2,mx:20,v:l=>`+${dec(l*.5)} s`,d:l=>`+${dec(l*.5)} s pour les pouvoirs qui durent`},
- {n:'Abe',k:'#c9573a',c:l=>l*2,mx:35,v:l=>`${l*2} %`,d:l=>`persos ${l*2} % moins chers`},
- {n:'Thierry',k:'#3f86d6',c:l=>l*2,mx:30,v:l=>`+${l} s`,d:l=>`+${l} s pour battre les boss`},
- {n:'El Diablo',k:'#b3202c',c:l=>l*2,mx:30,v:l=>`−${l*2} %`,d:l=>`−${l*2} % de PV pour les boss`},
- {n:'Jojo',k:'#c79a1e',c:l=>l*25,mx:5,v:l=>String(10-l),d:l=>`${10-l} monstres par zone au lieu de 10`},
+ {n:'Khromz',k:'#2f9e8f',c:l=>l*2,mx:20,mm:30,v:l=>`${l*2} %`,d:l=>`pouvoirs rechargés ${l*2} % plus vite`},
+ {n:'Loïc',k:'#4c8a3f',c:l=>l*2,mx:20,mm:30,v:l=>`+${dec(l*.5)} s`,d:l=>`+${dec(l*.5)} s pour les pouvoirs qui durent`},
+ {n:'Abe',k:'#c9573a',c:l=>l*2,mx:35,mm:40,v:l=>`${l*2} %`,d:l=>`persos ${l*2} % moins chers`},
+ {n:'Thierry',k:'#3f86d6',c:l=>l*2,mx:30,mm:45,v:l=>`+${l} s`,d:l=>`+${l} s pour battre les boss`},
+ {n:'El Diablo',k:'#b3202c',c:l=>l*2,mx:30,mm:40,v:l=>`−${l*2} %`,d:l=>`−${l*2} % de PV pour les boss`},
+ {n:'Jojo',k:'#c79a1e',c:l=>l*25,mx:5,mm:7,v:l=>String(10-l),d:l=>`${10-l} monstres par zone au lieu de 10`},
  {n:'T-shirt Balek',k:'#59607a',c:l=>l+1,v:l=>`+${50+l*5} %`,d:l=>`+${50+l*5} % de dégâts par glorification`},
  {n:'Allah',k:'#d9b64a',c:l=>l+1,v:l=>`+${l*2} %`,d:l=>`+${l*2} % d’étoiles à l’ascension`}];
+// Reliques : b = [héros, niveaux bonus], p = [perso, dégâts en plus], pour chaque niveau de la relique. mm = plafond d'un héros avec ses bonus.
+const RL=[
+ {n:'Moustache à Rey',b:[[2,1]],p:[[6,.5]],k:'#e0a0b8',s:'<path d="M24 26C18 16 6 18 3 30c4-2 6 2 11 2 6 0 9-2 10-6 1 4 4 6 10 6 5 0 7-4 11-2C42 18 30 16 24 26z" fill="#4a2a1c"/><path d="M24 26C19 19 11 19 7 25" stroke="#8a5a3c" stroke-width="2" fill="none"/>'},
+ {n:'Bolt de Hosni',b:[[2,1]],p:[[10,.5]],k:'#4fae6a',s:'<path d="M4 32v-6q0-4 6-5l6-8h15l7 8q6 1 6 6v5z" fill="#fff"/><path d="M14 21l4-5h11l5 5z" fill="#5b7a99"/><circle cx="13" cy="33" r="5" fill="#1b1e2a"/><circle cx="35" cy="33" r="5" fill="#1b1e2a"/><path d="M26 2l-7 9h5l-2 7 8-10h-5z" fill="#ffd83d" stroke="#c97a00"/>'},
+ {n:'Tiramisu de Hosni',b:[[2,1],[5,1],[9,1]],k:'#b98a5e',s:'<path d="M6 16h36v24H6z" fill="#fff3dc"/><path d="M6 16h36v6H6zM6 28h36v5H6z" fill="#7a4526"/><path d="M6 12h36v5H6z" fill="#4b2817"/><path d="M12 8l2 3M24 7v4M35 8l-2 3" stroke="#4b2817" stroke-width="3" stroke-linecap="round"/>'},
+ {n:'Bonbons TikTok shop',b:[[5,2],[9,2]],k:'#8d5bd8',s:'<path d="M3 15l10 7-10 8zM45 15l-10 7 10 8z" fill="#ff5f8f"/><circle cx="24" cy="22" r="13" fill="#ff86ad"/><path d="M15 13q9 6 5 21M27 9q9 8 5 23" stroke="#fff" stroke-width="4" fill="none"/><circle cx="14" cy="40" r="5" fill="#46d3d0"/><circle cx="33" cy="40" r="5" fill="#ffd83d"/>'},
+ {n:'Menu étudiant',b:[[9,1],[5,1],[6,1],[11,1]],k:'#d9573f',s:'<path d="M3 36h42l-3 6H6z" fill="#7a4a2c"/><path d="M5 24q0-11 11-11t11 11z" fill="#e9a24a"/><path d="M4 24h24v4H4z" fill="#6cc24a"/><path d="M4 28h24v4H4z" fill="#7a3b22"/><path d="M5 32h22v4H5z" fill="#e9a24a"/><path d="M31 18h12l-2 18h-8z" fill="#fff"/><path d="M32 25h10l-.6 5h-8.700z" fill="#ff5f5f"/><path d="M37 18l3-10" stroke="#fff" stroke-width="2.500"/>'},
+ {n:'Poudre Basic Fit',b:[[11,2],[5,1],[9,1]],k:'#f08a24',s:'<path d="M10 14h28v26q0 4-4 4H14q-4 0-4-4z" fill="#2b2f45"/><path d="M8 6h32v9H8z" fill="#11142a"/><path d="M10 21h28v14H10z" fill="#fff"/><path d="M15 28h18M17 24v8M31 24v8M13.500 26v4M34.500 26v4" stroke="#f08a24" stroke-width="3" stroke-linecap="round"/>'},
+ {n:'Panini Nutella Harissa de Pacha',b:[[6,4]],k:'#c4472f',s:'<path d="M5 20Q8 9 24 9t19 11z" fill="#e2a558"/><path d="M5 29h38q-1 11-10 11H15Q6 40 5 29z" fill="#cf8c3f"/><path d="M4 20h40v5H4z" fill="#5a2f1a"/><path d="M4 25h40l-4 6-5-4-5 5-6-5-6 5-5-5-5 4z" fill="#ff3d2e"/><path d="M14 12l-3 6M24 10l-2 8M34 12l-2 6" stroke="#a8692a" stroke-width="2.500"/>'},
+ {n:'Tasty Crousty',b:[[5,2],[3,1]],k:'#e6b325',s:'<path d="M5 26h38l-4 15H9z" fill="#fff"/><path d="M7 32h34l-1 4H8z" fill="#ff5f3d"/><path d="M8 26c-2-8 5-13 9-9 1-8 12-9 14-2 7-2 11 5 9 11z" fill="#d98324"/><path d="M14 22l3-3M23 17l4-2M31 23l4-3M22 24l3-2" stroke="#ffd083" stroke-width="3" stroke-linecap="round"/>'},
+ {n:'Glace BK',b:[[12,3]],k:'#58b7e8',s:'<path d="M14 25h20l-7 20h-6z" fill="#e2a558"/><path d="M17 31l12 5M31 30l-12 8" stroke="#a8692a" stroke-width="2"/><path d="M12 25q-1-7 6-8-1-6 4-7 1-6 5-7 0 5 3 8 4 2 2 6 6 2 4 8z" fill="#fff"/><path d="M16 21q8 3 16-1M20 14q4 2 9 0" stroke="#cfe2ef" stroke-width="2.500" fill="none"/>'},
+ {n:'Cuillère de Khromzhair',b:[[0,4]],k:'#6b7690',s:'<path d="M20 22l5 4-14 18q-3 3-6 1t-1-5z" fill="#c5ccd9"/><ellipse cx="31" cy="15" rx="9" ry="13" transform="rotate(38 31 15)" fill="#e9edf4"/><ellipse cx="32" cy="14" rx="5.500" ry="9" transform="rotate(38 32 14)" fill="#aab3c4"/>'},
+ {n:'Roquefort à Hosni',b:[[13,3],[14,1]],k:'#7f9a4a',s:'<path d="M4 26L34 9q9 3 10 17z" fill="#fdf6df"/><path d="M4 26h40v14H4z" fill="#f1e4bd"/><g fill="#5b86a8"><circle cx="14" cy="33" r="3"/><circle cx="26" cy="31" r="2.500"/><circle cx="35" cy="35" r="3.500"/><circle cx="29" cy="19" r="2.500"/><circle cx="37" cy="21" r="2"/><circle cx="20" cy="37" r="1.800"/></g>'}];
+// Missions : k = compteur, n = objectif. 3 du jour (50 XP + 5 gemmes) tirées dans DM, 10 de saison (150 XP)
+const DM=[['kill',150,'Bats 150 monstres'],['tap',400,'Frappe 400 fois'],['boss',10,'Bats 10 boss'],['skill',12,'Lance 12 pouvoirs'],['lvl',200,'Achète 200 niveaux de persos'],['crit',60,'Fais 60 coups critiques'],['gift',3,'Attrape 3 cadeaux']];
+const SM=[['kill',3000,'Bats 3 000 monstres'],['boss',200,'Bats 200 boss'],['tap',5000,'Frappe 5 000 fois'],['crit',800,'Fais 800 coups critiques'],['skill',150,'Lance 150 pouvoirs'],['lvl',3000,'Achète 3 000 niveaux de persos'],['gift',30,'Attrape 30 cadeaux'],['asc',5,'Fais 5 ascensions'],['relic',3,'Trouve 3 reliques'],['box',2,'Ouvre 2 boîtes de héros']];
+const PL=30,PXP=100,GEMS=10; // paliers du pass, XP par palier, gemmes d'un palier
+const rew=l=>l===PL?'skin':l%10===0?'box':l%5===0?'relic':l%3===0?'gold':'gem';
+const REW={gem:[GEMS+' gemmes','#5fd0ff'],gold:['Or de 4 h','#ffcb3d'],relic:['Relique','#c79bff'],box:['Boîte','#ff9d5c'],skin:['Apparence dorée','#ffcb3d']};
+const gemI='<svg viewBox="0 0 24 24" class="gm" aria-hidden="true"><path d="M6 3h12l5 7-11 12L1 10z" fill="#3fb8f0"/><path d="M6 3l3 7H1zM18 3l-3 7h8z" fill="#8fe2ff"/><path d="M9 10h6l-3 12z" fill="#c9f3ff"/><path d="M6 3h12l-3 7H9z" fill="#5fcbf7"/></svg>';
+const rmax=()=>RMAX+S.sl5;
+const RMAX=4,RZONE=75,RCH=.12; // reliques équipées au maximum, 1re zone, chance par boss
+let HB=HE.map(()=>0),PB=[];
+const L=i=>min(S.he[i]+HB[i],HE[i].mm||1/0);
+function relics(){HB=HE.map(()=>0);PB=H.map(()=>1);RL.forEach((x,k)=>{if(!S.eq[k]||!S.rl[k])return;for(const[i,n]of x.b)HB[i]+=n*S.rl[k];for(const[i,n]of x.p||[])PB[i]+=n*S.rl[k]})}
+const rlTxt=(x,l)=>[...x.b.map(([i,n])=>HE[i].n+' +'+n*l+' niv.'),...(x.p||[]).map(([i,n])=>H[i].n+' (perso) +'+Math.round(n*l*100)+' % de dégâts')].join(', ');
 const dec=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
 // Effets des héros 5 à 16
-const eTeam=()=>1+S.he[5]*.06,critX=()=>6+S.he[6]*.5,critP=()=>.06+S.he[7]*.01,eAway=()=>1+S.he[8]*.25,eCd=()=>1-S.he[9]*.02,eDur=()=>S.he[10]*.5,
- disc=()=>1-S.he[11]*.02,bossT=()=>30+S.he[12],bossHp=()=>1-S.he[13]*.02,need=()=>10-S.he[14],glP=()=>.5+S.he[15]*.05,eAsc=()=>1+S.he[16]*.02;
+const eTeam=()=>1+L(5)*.06,critX=()=>6+L(6)*.5,critP=()=>.06+L(7)*.01,eAway=()=>1+L(8)*.25,eCd=()=>1-L(9)*.02,eDur=()=>L(10)*.5,
+ disc=()=>1-L(11)*.02,bossT=()=>30+L(12),bossHp=()=>1-L(13)*.02,need=()=>10-L(14),glP=()=>.5+L(15)*.05,eAsc=()=>1+L(16)*.02;
 // xl : image avec son décor, montrée en grand à l'ouverture d'une boîte
 const face=(h,big)=>h.im?`<img class="${h.xl?'fr':''}" src="${big&&h.xl||h.im}.webp" alt="" draggable="false">`:`<em>${h.n[0]}</em>`;
 const startGold=l=>l?1000*4**(l-1):0,startZone=l=>1+2*l;
@@ -208,16 +245,17 @@ function paint(z){const b=BIO[floor((z-1)/5)%5],[f1,f2,f3]=b.f;let o=`<linearGra
 const KEY='clicker-legendes-1';
 const zer=()=>Array(N).fill(0);
 const stat0=()=>({tap:0,crit:0,hit:0,kill:0,boss:0,fail:0,dps:0,lvl:0,gs:0,asc:0,se:0,ss:0,box:0,play:0,off:0,offg:0,since:0});
-const fresh=()=>({v:1,t:0,gold:0,lv:zer().fill(1,0,1),zone:1,max:1,kills:0,farm:false,souls:0,tot:0,best:1,cd:zer(),act:zer(),q:1,snd:true,he:HE.map(()=>0),box:0,bx:0,rv:3,st:1,s:stat0(),pw:zer(),dm:zer(),rt:0,rk:0,gl:zer(),gz:0,ex:0}); // bx : plus haute zone dont la boîte a déjà été gagnée, toutes ascensions confondues
+const fresh=()=>({v:1,t:0,gold:0,lv:zer().fill(1,0,1),zone:1,max:1,kills:0,farm:false,souls:0,tot:0,best:1,cd:zer(),act:zer(),q:1,snd:true,he:HE.map(()=>0),box:0,rl:RL.map(()=>0),eq:RL.map(()=>0),bx:0,rv:3,st:1,s:stat0(),pw:zer(),dm:zer(),rt:0,rk:0,gl:zer(),gz:0,ex:0,gem:0,dbl:0,sl5:0,dd:0,dp:[0,0,0],sa:0,xp:0,pl:0,sp:SM.map(()=>0),sn:zer(),gg:0}); // bx : plus haute zone dont la boîte a déjà été gagnée, toutes ascensions confondues
 ;
-let refund=0,onzy=0,oldGl=0,elon=0; // rééquilibrage rv 1 : étoiles mises sur Elon Musk à l'ancien prix, rendues une seule fois
-const fix=d=>{refund=0;onzy=0;oldGl=0;elon=0;const f=fresh();if(d&&d.v===1)for(const k in f)if(typeof d[k]===typeof f[k]&&Array.isArray(d[k])===Array.isArray(f[k])&&(typeof d[k]!='number'||isFinite(d[k])))f[k]=Array.isArray(f[k])?f[k].map((z,i)=>Number.isFinite(d[k][i])?d[k][i]:z):typeof d[k]=='object'?Object.fromEntries(Object.entries(f[k]).map(([a,z])=>[a,Number.isFinite(d[k]?.[a])?d[k][a]:z])):d[k];
+let giftG=0,refund=0,onzy=0,oldGl=0,elon=0; // rééquilibrage rv 1 : étoiles mises sur Elon Musk à l'ancien prix, rendues une seule fois
+const fix=d=>{refund=0;onzy=0;oldGl=0;elon=0;giftG=0;const f=fresh();if(d&&d.v===1)for(const k in f)if(typeof d[k]===typeof f[k]&&Array.isArray(d[k])===Array.isArray(f[k])&&(typeof d[k]!='number'||isFinite(d[k])))f[k]=Array.isArray(f[k])?f[k].map((z,i)=>Number.isFinite(d[k][i])?d[k][i]:z):typeof d[k]=='object'?Object.fromEntries(Object.entries(f[k]).map(([a,z])=>[a,Number.isFinite(d[k]?.[a])?d[k][a]:z])):d[k];
  if(d&&d.v===1&&!d.s)f.s.since=Date.now();
  if(d&&d.v===1&&d.box===undefined)for(let z=50;z<f.max;z+=10){f.box++;f.bx=z;f.souls+=boxStars(z)}
  else if(d&&d.v===1&&d.bx===undefined&&f.best>50&&f.box+f.he.reduce((a,b)=>a+b,0)>0)f.bx=floor((f.best-1)/10)*10;
  if(d&&d.v===1&&d.rv===undefined){for(let l=1;l<f.he[1];l++)refund+=Math.ceil(2*1.35**(l-1));f.souls+=refund}
  if(d&&d.v===1&&!(d.rv>=2)){f.rv=2;const l=f.lv[10];if(l){onzy=5e30*(1.07**l-1)/.07;f.gold+=onzy;f.lv[10]=0}} // Onzy acheté à l'ancien prix : or rendu
  if(d&&d.v===1&&!(d.rv>=3)){f.rv=3;if(d.rv){for(let l=1;l<f.he[1];l++)elon+=Math.ceil(1.35**(l-1))-HE[1].c(l);f.souls+=elon}} // Elon Musk ÷ 3 : trop-payé rendu
+ if(d&&d.v===1&&d.gem===undefined&&f.bx>=50){giftG=f.bx-40;f.gem=f.gg=giftG}
  if(d&&d.v===1&&!d.gl){const p=[];for(let i=1;i<N;i++)if(H[i].cost<10*hpOf(f.best))p.push(i);for(let z=100;z<f.best;z+=10){f.gl[p[floor(random()*p.length)]]++;f.gz=z;oldGl++}}
  return f};
 let S=fresh(),m={hp:1,mx:1},left=30,dead=0,lastMsg=0;
@@ -228,17 +266,17 @@ const mult=l=>{const b=max(0,floor(l/100)-1);return (l>=10?2:1)*3**(floor(l/25)-
 if(H[10])H[10].base=7*500*H[9].base*mult(500); // Onzy : au niveau 1, 7 × FDP Barber niveau 500
 for(let i=11;i<N;i++)if(!H[i].base){const p=H[i-1],l=floor(Math.log(1+H[i].cost*(1.07**25-1)/p.cost)/Math.log(1.07));H[i].base=2*l*p.base*mult(l)/(25*mult(25))}
 const nextMs=l=>l<10?10:(floor(l/25)+1)*25, prevMs=l=>l<10?0:l<25?10:floor(l/25)*25;
-const starPct=()=>.25+S.he[3]*.05,soul=()=>1+S.souls*starPct();
-const hDps=i=>S.lv[i]*H[i].base*mult(S.lv[i])*soul()*glMul(i);
-const team=()=>{let s=0;for(let i=1;i<N;i++)s+=hDps(i);return s*eTeam()*(S.act[2]>0?2:1)};
-const zelda=()=>1+S.he[4]*.15,tapD=()=>zelda()*(S.lv[0]*mult(S.lv[0])*soul()*(S.act[7]>0?5:1)+team()*.04*(S.act[7]>0?5:1));
+const starPct=()=>.25+L(3)*.05,soul=()=>1+S.souls*starPct();
+const hDps=i=>S.lv[i]*H[i].base*mult(S.lv[i])*soul()*glMul(i)*(PB[i]||1);
+const team=()=>{let s=0;for(let i=1;i<N;i++)s+=hDps(i);return s*eTeam()*(S.act[2]>0?2:1)*(S.dbl>0?2:1)};
+const zelda=()=>1+L(4)*.15,tapD=()=>zelda()*(S.lv[0]*mult(S.lv[0])*soul()*(S.act[7]>0?5:1)+team()*.04*(S.act[7]>0?5:1));
 const G107=1.07,cost=(i,n)=>Math.ceil(H[i].cost*disc()*G107**S.lv[i]*(G107**n-1)/.07-1e-6);
 const maxN=i=>max(1,floor(Math.log(1+S.gold*.07/(H[i].cost*disc()*G107**S.lv[i]))/Math.log(G107)));
 const qty=i=>{let n=S.q==='max'||S.q===0?maxN(i):S.q;while(n>1&&!S.q&&cost(i,n)>S.gold)n--;return n};
 const isBoss=()=>S.zone%5===0;
 const hpOf=z=>10*(z-1+1.55**(z-1));
 const goldOf=z=>max(1,hpOf(z)/12)*(z%5?1:3);
-const midas=()=>1+S.he[0]*.25,goldMul=()=>(S.act[4]>0?3:1)*midas();
+const midas=()=>1+L(0)*.25,goldMul=()=>(S.act[4]>0?3:1)*midas();
 const ascZone=()=>max(30,S.st+10),soulsGain=()=>S.max<ascZone()?0:floor(((S.max-20)/5)**1.6*1.025**max(0,S.max-100)*eAsc());
 const U=['',' K',' M',' Md',' Bn',' Bd',' Tn'];
 function f(x){if(x<1000)return String(floor(x));const e=floor(Math.log10(x)/3+1e-9);if(e<U.length)return (x/1000**e).toLocaleString('fr-FR',{maximumFractionDigits:x/1000**e<100?1:0,useGrouping:false})+U[e];const p=floor(Math.log10(x));return (x/10**p).toFixed(2).replace('.',',')+'e'+p}
@@ -251,17 +289,18 @@ function spawn(){dead=0;const z=S.zone,b=isBoss(),n=floor((z-1)/5),p=PAL[floor(r
  else{const M=MON[floor(random()*8)];nm=M[0];d=M[1](...p)}
  m.n=nm;$('mw').innerHTML=`<svg viewBox="-12 -18 224 216" aria-hidden="true"><ellipse cx="100" cy="190" rx="${b?96:78}" ry="11" fill="#10134a" opacity=".5"/>${b?d:`<g transform="translate(14 27) scale(.86)">${d}</g>`}</svg>`;
  if(!still)$('mw').animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'none'}],240)}
-let bioNow=-1;function setZone(z){S.zone=z;const b=floor((z-1)/5)%5;if(b!==bioNow){bioNow=b;paint(z)}spawn();ui()}
+let bioNow=-1;function setZone(z){relics();S.zone=z;const b=floor((z-1)/5)%5;if(b!==bioNow){bioNow=b;paint(z)}spawn();ui()}
 function hit(d){if(dead)return;m.hp-=d;if(m.hp<=0)die()}
-function die(){m.hp=0;dead=still?.1:.28;S.s.kill++;S.rk++;if(isBoss())S.s.boss++;const g=Math.ceil(goldOf(S.zone)*goldMul());S.gold+=g;S.tot+=g;float('+'+f(g),'gld',.5,.42);coins();beep(isBoss()?520:300,.12,'triangle');
+function die(){m.hp=0;dead=still?.1:.28;S.s.kill++;S.rk++;ev('kill');if(isBoss()){S.s.boss++;ev('boss')}const g=Math.ceil(goldOf(S.zone)*goldMul());S.gold+=g;S.tot+=g;float('+'+f(g),'gld',.5,.42);coins();beep(isBoss()?520:300,.12,'triangle');
  if(!still)$('mw').animate([{transform:'none',opacity:1},{transform:'scale(1.3,.3)',opacity:0}],{duration:260,fill:'forwards'});
- if(S.zone===S.max){S.kills++;if(isBoss()||S.kills>=need()){S.max++;S.best=max(S.best,S.max);S.kills=0;if(glZone(S.zone)&&S.zone>S.gz)glorify();if(boxZone(S.zone)){const n=boxStars(S.zone);const nw=S.zone>S.bx;S.souls+=n;S.s.se+=n;if(nw){S.box++;S.bx=S.zone}say('+'+n+' étoiles'+(nw?' et une boîte !':' !'));save(1)}else if(isBoss())say('Boss vaincu !');if(!S.farm||isBoss()){S.farm=false;S.zone=S.max}}}}
+ if(S.zone===S.max){S.kills++;if(isBoss()||S.kills>=need()){S.max++;S.best=max(S.best,S.max);S.kills=0;if(glZone(S.zone)&&S.zone>S.gz)glorify();if(boxZone(S.zone)){const n=boxStars(S.zone);const nw=S.zone>S.bx;S.souls+=n;S.s.se+=n;if(nw){S.box++;S.bx=S.zone;gems(10)}say('+'+n+' étoiles'+(nw?', 10 gemmes et une boîte !':' !'));save(1)}else if(isBoss())say('Boss vaincu !');if(isBoss()&&S.zone>=RZONE&&(random()<RCH||!S.rl.some(Boolean)))dropRelic();if(!S.farm||isBoss()){S.farm=false;S.zone=S.max}}}}
+function dropRelic(){ev('relic');const k=floor(random()*RL.length),nw=!S.rl[k];S.rl[k]++;if(nw&&S.eq.filter(Boolean).length<rmax())S.eq[k]=1;relics();save(1);setTimeout(()=>say((nw?'Relique : ':'')+RL[k].n+(nw?' !':' niv. '+S.rl[k]+' !')),glZone(S.zone)?3000:1500)}
 function afterDeath(){for(const a of $('mw').getAnimations())a.cancel();setZone(S.zone)}
-function tap(x,y,auto){if(dead)return;const cr=random()<(S.act[1]>0?.6:0)+critP()*(S.act[1]>0?.4:1),d=tapD()*(cr?critX():1);if(!auto)S.s.tap++;if(cr)S.s.crit++;S.s.hit=max(S.s.hit,d);S.dm[0]+=d;float(f(max(1,d)),cr?'crit':'',x,y);if(!auto)beep(cr?660:180+random()*40,.05,'square');
+function tap(x,y,auto){if(dead)return;const cr=random()<(S.act[1]>0?.6:0)+critP()*(S.act[1]>0?.4:1),d=tapD()*(cr?critX():1);if(!auto){S.s.tap++;ev('tap')}if(cr){S.s.crit++;ev('crit')}S.s.hit=max(S.s.hit,d);S.dm[0]+=d;float(f(max(1,d)),cr?'crit':'',x,y);if(!auto)beep(cr?660:180+random()*40,.05,'square');
  if(!still&&!auto)$('mon').animate([{scale:1},{scale:'.93 .9'},{scale:1}],110);hit(d)}
-function buy(i){const n=qty(i),c=cost(i,n);if(S.gold<c)return beep(110,.08,'square');const a=S.lv[i],wm=mult(a);S.gold-=c;S.lv[i]+=n;S.s.lvl+=n;S.s.gs+=c;beep(440,.07,'triangle');
+function buy(i){const n=qty(i),c=cost(i,n);if(S.gold<c)return beep(110,.08,'square');const a=S.lv[i],wm=mult(a);S.gold-=c;S.lv[i]+=n;S.s.lvl+=n;ev('lvl',n);S.s.gs+=c;beep(440,.07,'triangle');
  if(!a)say(H[i].n+' rejoint l’équipe !');else if(mult(S.lv[i])>wm)say(H[i].n+' : dégâts ×'+f(mult(S.lv[i])/wm+1e-6));if(i&&!still)hop(i);ui()}
-function skill(i){if(S.lv[i]<10||S.cd[i]>0)return;S.cd[i]=H[i].cd*eCd();S.pw[i]++;S.act[i]=H[i].t?H[i].t+eDur():0;hop(i);say(H[i].sk+(i===3?' !':''));beep(700,.2,'sawtooth');
+function skill(i){if(S.lv[i]<10||S.cd[i]>0)return;S.cd[i]=H[i].cd*eCd();S.pw[i]++;ev('skill');S.act[i]=H[i].t?H[i].t+eDur():0;hop(i);say(H[i].sk+(i===3?' !':''));beep(700,.2,'sawtooth');
  if(i===6)for(let j=1;j<N;j++)if(j!==6)S.cd[j]=max(0,S.cd[j]-30);
  if(i===8){const g=Math.ceil(goldOf(isBoss()?max(1,S.zone-1):S.zone)*goldMul()*15);S.gold+=g;S.tot+=g;float('+'+f(g),'gld',.5,.42);coins()}
  if(i===9&&!dead){const d=m.hp*.3;S.dm[9]+=d;shoot(9,2);float(f(d),'crit',.5,.4);hit(d)}
@@ -278,39 +317,81 @@ function hop(i){if(still)return;$('t'+i).firstChild.animate([{transform:'none'},
 function coins(){if(still||document.hidden)return;const r=fx.getBoundingClientRect();for(let j=0;j<4&&fx.childElementCount<30;j++){const e=document.createElement('div');e.innerHTML='<svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#ffcb3d" stroke="#c97a00" stroke-width="2"/></svg>';fx.append(e);const x=r.width/2,y=r.height*.5,X=x+random()*160-80;
  e.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${X}px,${y-50-random()*40}px)`,offset:.35},{transform:`translate(${X}px,${y+40}px)`,offset:.6},{transform:'translate(16px,12px)',opacity:.3}],{duration:650+j*60,easing:'ease-in'}).onfinish=()=>e.remove()}}
 function say(t){$('msg').textContent=t;$('msg').animate([{opacity:0,scale:.6},{opacity:1,scale:1,offset:.12},{opacity:1,offset:.75},{opacity:0}],1500)}
+// ---------- Gemmes, cadeaux, missions et pass ----------
+const gems=n=>{S.gem+=n;S.gg+=n};
+const gold4=()=>{const z=isBoss()?max(1,S.zone-1):S.zone,d=team();return d?floor(goldOf(z)*14400/(hpOf(z)/d+.4)*.5*midas()*eAway()):0};
+let gT=100+random()*80;
+function showGift(){gT=180+random()*180;const e=$('gift');if(S.best<10||!e.hidden||document.hidden)return;e.hidden=false;const w=$('arena').clientWidth;
+ const a=e.animate(still?[{transform:`translateX(${w/2-28}px)`},{transform:`translateX(${w/2-28}px)`}]:[{transform:'translate(-60px,0)'},{transform:`translate(${w*.25}px,26px) rotate(6deg)`},{transform:`translate(${w*.5}px,0) rotate(-6deg)`},{transform:`translate(${w*.75}px,26px) rotate(6deg)`},{transform:`translate(${w+10}px,0)`}],{duration:10000});a.onfinish=()=>e.hidden=true}
+function catchGift(ev_){ev_.preventDefault();const e=$('gift');if(e.hidden)return;for(const a of e.getAnimations())a.cancel();e.hidden=true;gems(3);ev('gift');beep(880,.15,'triangle');say('+3 gemmes !');save(1);ui()}
+const dayN=()=>{const d=new Date();return floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const seaN=()=>{const d=new Date(),k=d.getFullYear()*12+d.getMonth();return max(k,2027*12)}; // la 1re saison couvre fin décembre 2026 et janvier 2027
+const dms=()=>[0,2,4].map(i=>DM[(S.dd+i)%7]),seaP=()=>(S.sa-2027*12)%(N-1)+1,lvP=()=>min(PL,floor(S.xp/PXP));
+function dates(){const d=dayN(),k=seaN();if(d>S.dd){S.dd=d;S.dp=[0,0,0]}if(k>S.sa){if(S.sa)claim(1);S.sa=k;S.xp=S.pl=0;S.sp=SM.map(()=>0)}}
+function ev(k,n=1){const done=(t,x,g)=>{S.xp+=x;gems(g);setTimeout(()=>say('Mission réussie : +'+x+' XP'),800);beep(740,.2,'triangle')};
+ dms().forEach((m,i)=>{if(m[0]===k&&S.dp[i]<m[1]&&(S.dp[i]=min(m[1],S.dp[i]+n))===m[1])done(m,50,5)});
+ SM.forEach((m,i)=>{if(m[0]===k&&S.sp[i]<m[1]&&(S.sp[i]=min(m[1],S.sp[i]+n))===m[1])done(m,150,0)})}
+function claim(q){const o={};while(S.pl<lvP()){const w=rew(++S.pl);o[w]=(o[w]||0)+1;if(w==='gem')gems(GEMS);if(w==='gold'){const g=gold4();S.gold+=g;S.tot+=g}if(w==='relic')dropRelic();if(w==='box')S.box++;if(w==='skin')S.sn[seaP()]=1}
+ save(1);ui();if(!q){pass();const t=Object.keys(o).map(w=>w==='gem'?o[w]*GEMS+' gemmes':(o[w]>1?o[w]+' × ':'')+REW[w][0]).join(', ');$('pok').textContent=t?'Reçu : '+t:''}}
+const bar=(p,n)=>`<i class="mb"><u style="width:${min(100,p/n*100)}%"></u></i>`;
+const mis=(m,p,g)=>`<div class="mi${p>=m[1]?' ok':''}"><span>${m[2]}</span><b>${p>=m[1]?'Fait':nb(p)+' / '+nb(m[1])}</b>${bar(p,m[1])}<small>${g}</small></div>`;
+function pass(){dates();const l=lvP(),c=l-S.pl,p=seaP(),d=new Date(floor(S.sa/12),S.sa%12+1,1),j=Math.ceil((d-Date.now())/864e5);
+ open_(`<h2>Pass de ${new Date(floor(S.sa/12),S.sa%12,1).toLocaleDateString('fr-FR',{month:'long'})}</h2><p class="nt">100 % gratuit. Encore ${j} jour${j>1?'s':''}.</p><p style="margin:0"><b>Palier ${l} / ${PL}</b>${l<PL?` · ${S.xp%PXP} / ${PXP} XP`:''}</p>${bar(l<PL?S.xp%PXP:1,l<PL?PXP:1)}
+ <div class="pr" id="prw">${Array.from({length:PL},(x,i)=>{const w=rew(i+1),R=REW[w];return `<div class="${i<S.pl?'got':i<l?'rdy':''}" style="--c:${R[1]}"><b>${i+1}</b><span>${w==='skin'?H[p].n+' doré':R[0]}</span>${i<S.pl?'<small>Reçu</small>':''}</div>`}).join('')}</div>
+ <button class="g" data-a="cl" ${c?'':'disabled'}>${c?`Récupérer ${c} récompense${c>1?'s':''}`:'Rien à récupérer'}</button><p id="pok" class="nt" role="status" style="margin-top:8px"></p>
+ <h3>Missions du jour</h3>${dms().map((m,i)=>mis(m,S.dp[i],'50 XP et 5 gemmes')).join('')}<h3>Missions de la saison</h3>${SM.map((m,i)=>mis(m,S.sp[i],'150 XP')).join('')}
+ ${S.sn.some(Boolean)?`<h3>Apparences</h3>${S.sn.map((v,i)=>v?`<div class="gr"><span><b>${H[i].n} doré</b></span><button data-s="${i}">${v===1?'Retirer':'Mettre'}</button></div>`:'').join('')}`:''}<button class="l" data-a="x">Fermer</button>`);$('prw').scrollLeft=max(0,S.pl-1)*92}
+const SHOP=[
+ ['Or de 4 h',10,()=>f(gold4())+' or tout de suite',()=>{const g=gold4();S.gold+=g;S.tot+=g},()=>team()>0],
+ ['Recharger les pouvoirs',10,()=>'Tous prêts à relancer',()=>{S.cd=zer()},()=>S.cd.some(x=>x>0)],
+ ['Dégâts ×2',20,()=>S.dbl>0?'Encore '+dur(S.dbl)+' de jeu, +30 min':'Pendant 30 min de jeu',()=>{S.dbl+=1800},()=>true],
+ ['Relique au hasard',40,()=>'Une nouvelle ou +1 niveau',()=>dropRelic(),()=>true],
+ ['Glorification',60,()=>'Sur le perso de ton choix',null,()=>S.lv.some((l,i)=>i&&l)],
+ ['Boîte de héros',80,()=>'Un héros qui te manque ou +1 niveau',()=>{S.box++},()=>true],
+ ['5e emplacement de relique',250,()=>S.sl5?'Déjà acheté':'Une seule fois, pour toujours',()=>{S.sl5=1},()=>!S.sl5]];
+function shop(t){const y=t===undefined?0:$('dlg').scrollTop;open_(`<h2>Boutique</h2><p class="gt">${gemI}<b>${nb(S.gem)}</b> gemme${S.gem>1?'s':''}</p><p class="nt">Attrape les cadeaux qui traversent l’arène, fais les missions du jour et bats de nouveaux boss de dizaine. Les gemmes ne s’achètent pas.</p>${SHOP.map((x,i)=>`<div class="gr"><span><b>${x[0]}</b><br>${x[2]()}</span><button data-b="${i}" ${S.gem>=x[1]&&x[4]()?'':'disabled'}>${gemI} ${x[1]}</button></div>`).join('')}<p id="sok" class="nt" role="status" style="margin-top:8px">${t||''}</p><button class="l" data-a="x">Fermer</button>`);$('dlg').scrollTop=y}
+function buyG(i){const x=SHOP[i];if(!x||S.gem<x[1]||!x[4]())return;if(!x[3])return pick();S.gem-=x[1];x[3]();beep(660,.12,'triangle');save(1);ui();shop('Acheté : '+x[0])}
+function pick(){open_(`<h2>Glorifier qui ?</h2><p>+${Math.round(glP()*100)} % de dégâts, gardés après l’ascension. Prix : 60 gemmes.</p>${H.map((h,i)=>i&&S.lv[i]?`<div class="gr"><span><b>${h.n}</b><br>${S.gl[i]?S.gl[i]+' glorification'+(S.gl[i]>1?'s':''):'Aucune'}</span><button data-p="${i}">Choisir</button></div>`:'').reverse().join('')}<button class="l" data-a="sh">Retour</button>`)}
 let ac;function beep(fr,d,ty){if(!S.snd)return;try{ac||(ac=new(window.AudioContext||webkitAudioContext)());if(ac.state!='running')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(fr*1.5,t+d);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch(e){}}
 // ---------- Interface ----------
 $('team').innerHTML=H.map((h,i)=>i?`<div id="t${i}" class="${h.car?'car':i>5?'bk':''}" style="left:${h.x}%;transform:translateX(-50%)">${h.img===0?`<svg viewBox="0 0 90 200"><path d="M45 4a24 24 0 0116 42q22 6 24 34l3 42H74v72H50v-60H40v60H16v-72H2l3-42q2-28 24-34A24 24 0 0145 4z" fill="${h.c}" stroke="#10134a" stroke-width="4"/><text x="45" y="104" text-anchor="middle" font-size="40" fill="#fff" font-family="Lilita One,sans-serif">${h.n[0]}</text></svg>`:`<img src="${h.id}.webp" alt="" draggable="false">`}</div>`:'').join('');
 $('skills').innerHTML=H.map((h,i)=>i?`<button id="s${i}" title="${h.d}"><i></i><span></span></button>`:'').join('');
 $('list').innerHTML=H.map((h,i)=>`<div class="h" id="h${i}"><div class="pic" style="background:${h.c||'#5a66e8'}">${h.img===0?`<em>${h.n[0]}</em>`:i?`<img src="${h.pic||h.id}.webp" alt="" draggable="false">`:'<svg viewBox="0 0 62 66"><path d="M22 50V22a5 5 0 0110 0v13l12 3q6 2 5 8l-3 14H27L15 46q-2-5 3-5z" fill="#fff" stroke="#17195a" stroke-width="3" stroke-linejoin="round"/><path d="M27 7v5M13 13l4 4M41 13l-4 4" stroke="#ffcb3d" stroke-width="4" stroke-linecap="round"/></svg>'}</div><div><b>${h.n}<span></span></b><p></p><div class="ms"><i></i></div></div><button class="buy" id="b${i}" aria-label="Améliorer ${h.n}"><em style="font-style:normal"></em><small></small></button></div>`).join('');
 $('hlist').innerHTML=HE.map((h,i)=>`<div class="h" id="g${i}"><div class="pic" style="background:${h.k}">${face(h)}</div><div><b>${h.n}<span></span></b><p></p></div><button class="buy" aria-label="Améliorer ${h.n}"><em style="font-style:normal"></em><small></small></button></div>`).join('');
+$('gmb').innerHTML=gemI+'<b></b>';
+$('rlist').style.cssText='display:flex;flex-direction:column';
+$('rlist').innerHTML=RL.map((x,k)=>`<div class="h" id="r${k}"><div class="pic" style="background:${x.k}"><svg viewBox="0 0 48 48" aria-hidden="true">${x.s}</svg></div><div><b>${x.n}<span></span></b><p></p></div><button class="buy" aria-label="Équiper ou retirer ${x.n}"><em style="font-style:normal"></em><small></small></button></div>`).join('');
+const Q=RL.map((x,k)=>{const e=$('r'+k),b=e.querySelector('.buy');b.onclick=()=>equip(k);return{e,l:e.querySelector('b span'),p:e.querySelector('p'),b,c:b.children[0],q:b.children[1]}});
 let tab=0;const D=HE.map((h,i)=>{const e=$('g'+i),b=e.querySelector('.buy');b.onclick=()=>train(i);return{e,l:e.querySelector('b span'),p:e.querySelector('p'),b,c:b.children[0],q:b.children[1]}});
 const C=H.map((h,i)=>{const e=$('h'+i);return{e,pc:e.querySelector('.pic'),l:e.querySelector('b span'),p:e.querySelector('p'),m:e.querySelector('.ms i'),b:$('b'+i),c:$('b'+i).children[0],q:$('b'+i).children[1],s:$('s'+i),t:$('t'+i)}});
 const set=(e,v)=>{if(e.textContent!==v)e.textContent=v};
-function uiH(){$('list').hidden=!!tab;{const t=S.gl.reduce((a,b)=>a+b,0);$('glb').hidden=!!tab||!t;set($('glb'),'Glorifications : '+t+' · Gérer')}$('hl').hidden=!tab;for(const b of document.querySelectorAll('[data-q]'))b.hidden=!!tab;$('tp').setAttribute('aria-pressed',!tab);$('th').setAttribute('aria-pressed',!!tab);
- $('box').hidden=!S.box;set($('box').lastChild,'Ouvrir'+(S.box>1?' ×'+S.box:''));if(!tab)return;
- set($('he').firstChild,'★ '+f(S.souls)+' étoile'+(S.souls>1?'s':''));set($('he').lastChild,'Dégâts ×'+soul().toLocaleString('fr-FR',{maximumFractionDigits:2})+' : chaque étoile donne +'+Math.round(starPct()*100)+' %'+(S.he[3]?', dont '+S.he[3]*5+' % grâce à Servantière':'')+'. Une étoile dépensée ici ne compte plus dans ce bonus.');
- HE.forEach((h,i)=>{const c=D[i],l=S.he[i],mxd=l>=(h.mx||1/0);c.e.classList.toggle('off',!l);set(c.l,l?'Niv. '+l:'');const t=h.d(l||1);
-  set(c.p,l?t[0].toUpperCase()+t.slice(1)+(mxd?'':' → '+(h.v?h.v(l+1):h.d(l+1).match(h.n==='Elon Musk'?/[\d,]+.*(?= or)/:/\+?\d+( %)?/)[0])):'Au niveau 1 : '+t);
+function uiH(){const hh=S.he.some(Boolean),hr=S.rl.some(Boolean);if(tab===1&&!hh||tab===2&&!hr)tab=0;$('th').hidden=!hh;$('tr').hidden=!hr;$('rlb').hidden=tab!==2;$('tr').setAttribute('aria-pressed',tab===2);$('list').hidden=!!tab;{const t=S.gl.reduce((a,b)=>a+b,0);$('glb').hidden=!!tab||!t;set($('glb'),'Glorifications : '+t+' · Gérer')}$('hl').hidden=tab!==1;for(const b of document.querySelectorAll('[data-q]'))b.hidden=!!tab;$('tp').setAttribute('aria-pressed',!tab);$('th').setAttribute('aria-pressed',tab===1);
+ $('box').hidden=!S.box;set($('box').lastChild,'Ouvrir'+(S.box>1?' ×'+S.box:''));if(!tab)return;if(tab===2)return uiR();
+ set($('he').firstChild,'★ '+f(S.souls)+' étoile'+(S.souls>1?'s':''));set($('he').lastChild,'Dégâts ×'+soul().toLocaleString('fr-FR',{maximumFractionDigits:2})+' : chaque étoile donne +'+Math.round(starPct()*100)+' %'+(L(3)?', dont '+L(3)*5+' % grâce à Servantière':'')+'. Une étoile dépensée ici ne compte plus dans ce bonus.');
+ HE.forEach((h,i)=>{const c=D[i],l=S.he[i],mxd=l>=(h.mx||1/0),e=L(i),hb=HB[i],nx=min(e+1,h.mm||1/0);c.e.classList.toggle('off',!l);set(c.l,(l?'Niv. '+l:'')+(hb?(l?' ':'')+'+'+hb+' (relique)':''));const t=h.d(e||1);
+  set(c.p,e?t[0].toUpperCase()+t.slice(1)+(mxd||!l||nx===e?'':' → '+(h.v?h.v(nx):h.d(nx).match(h.n==='Elon Musk'?/[\d,]+.*(?= or)/:/\+?\d+( %)?/)[0])):'Au niveau 1 : '+t);
   set(c.c,!l?'Boîte':mxd?'Max':'★ '+f(h.c(l)));set(c.q,l&&!mxd?'+1 niv.':l?'':'dès la zone 50');c.b.setAttribute('aria-disabled',!l||mxd||S.souls<h.c(l))})}
-function ui(){uiH();$('opt').classList.toggle('w',ready&&!cloudOk&&S.best>=20&&Date.now()-S.ex>864e5&&Date.now()-boot>2e4);$('skills').classList.toggle('more',S.lv.some((l,i)=>i>5&&l));set($('goldv'),f(S.gold));set($('dps'),f(team())+' dégâts/s · '+f(max(1,tapD()))+' /frappe');
+function uiR(){const n=S.eq.filter(Boolean).length;set($('rh').firstChild,'Équipées : '+n+' / '+rmax());set($('rh').lastChild,'Les boss en lâchent parfois, dès la zone '+RZONE+'. En retrouver une la fait monter de niveau.');
+ RL.forEach((x,k)=>{const c=Q[k],l=S.rl[k],on=S.eq[k];c.e.classList.toggle('off',!l);c.b.classList.toggle('on',!!on);set(c.l,l?'Niv. '+l:'');set(c.p,(l?'':'Au niveau 1 : ')+rlTxt(x,l||1));set(c.c,!l?'À trouver':on?'Retirer':'Équiper');set(c.q,!l?'':on?'Équipée':n>=rmax()?rmax()+' max':'');c.b.setAttribute('aria-disabled',!l||!on&&n>=rmax());c.e.style.order=l?on?0:1:2})}
+function equip(k){if(!S.rl[k])return beep(110,.08,'square');if(!S.eq[k]&&S.eq.filter(Boolean).length>=rmax()){$('shop').scrollTop=0;beep(110,.08,'square');return say('Retire d’abord une relique')}S.eq[k]=S.eq[k]?0:1;relics();beep(440,.07,'triangle');save(1);ui()}
+function ui(){uiH();{const v=S.best<10;$('psb').hidden=$('gmb').hidden=v;if(!v){$('psb').classList.toggle('w',lvP()>S.pl);set($('psb').lastChild,String(lvP()));set($('gmb').lastChild,S.gem<1e4?String(S.gem):f(S.gem))}$('dbl').hidden=!(S.dbl>0);if(S.dbl>0)set($('dbl'),'×2 '+Math.ceil(S.dbl/60)+' min')}$('opt').classList.toggle('w',ready&&!cloudOk&&S.best>=20&&Date.now()-S.ex>864e5&&Date.now()-boot>2e4);$('skills').classList.toggle('more',S.lv.some((l,i)=>i>5&&l));set($('goldv'),f(S.gold));set($('dps'),f(team())+' dégâts/s · '+f(max(1,tapD()))+' /frappe');
  set($('zn'),BIO[floor((S.zone-1)/5)%5].n+' · Zone '+S.zone);set($('zk'),isBoss()?'Boss':S.zone===S.max?S.kills+'/'+need():'Terminée');
  $('prev').disabled=S.zone<=1;$('next').disabled=S.zone>=S.max;$('boss').hidden=!(S.farm&&S.max%5===0&&S.zone!==S.max);
  $('hpi').style.transform=`scaleX(${max(0,m.hp/m.mx)})`;set($('hpt'),m.n+' · '+f(Math.ceil(max(0,m.hp)))+' PV');$('tbar').hidden=!isBoss();if(isBoss())$('ti').style.transform=`scaleX(${max(0,left/bossT())})`;
  H.forEach((h,i)=>{const c=C[i],l=S.lv[i],n=qty(i),k=cost(i,n);c.e.classList.toggle('off',!l);set(c.l,l?'Niv. '+l:'À recruter');
   set(c.p,i?(l?f(hDps(i))+' dégâts/s':h.sk+' : '+h.d):f(l*mult(l)*soul()*zelda())+' par frappe');c.m.style.transform=`scaleX(${(l-prevMs(l))/(nextMs(l)-prevMs(l))})`;
   set(c.c,f(k));set(c.q,l?'+'+n+' niv.':'Recruter');c.b.setAttribute('aria-disabled',S.gold<k);
-  if(i){c.t.classList.toggle('off',!l);c.t.classList.toggle('au',!!l&&S.gl[i]>0);c.e.classList.toggle('au',S.gl[i]>0);c.pc.dataset.n=S.gl[i]||'';c.s.hidden=i>5&&!l;c.s.disabled=l<10;c.s.classList.toggle('on',S.act[i]>0);c.s.firstChild.style.transform=`scaleY(${S.act[i]>0?0:max(0,S.cd[i])/h.cd})`;set(c.s.lastChild,l<10?h.n+' niv. 10':S.act[i]>0?Math.ceil(S.act[i])+' s':S.cd[i]>0?Math.ceil(S.cd[i])+' s':h.sk)}});
+  if(i){c.t.classList.toggle('off',!l);c.t.classList.toggle('au',!!l&&S.gl[i]>0);c.t.classList.toggle('sk',!!l&&S.sn[i]===1);c.e.classList.toggle('sk',!!l&&S.sn[i]===1);c.e.classList.toggle('au',S.gl[i]>0);c.pc.dataset.n=S.gl[i]||'';c.s.hidden=i>5&&!l;c.s.disabled=l<10;c.s.classList.toggle('on',S.act[i]>0);c.s.firstChild.style.transform=`scaleY(${S.act[i]>0?0:max(0,S.cd[i])/h.cd})`;set(c.s.lastChild,l<10?h.n+' niv. 10':S.act[i]>0?Math.ceil(S.act[i])+' s':S.cd[i]>0?Math.ceil(S.cd[i])+' s':h.sk)}});
  for(const b of document.querySelectorAll('[data-q]'))b.setAttribute('aria-pressed',(b.dataset.q==='max'?0:+b.dataset.q)===S.q);$('sndw').style.display=S.snd?'':'none';$('snd').style.opacity=S.snd?1:.55}
-function newRun(g){const o=S;S=fresh();for(const k of['best','tot','q','snd','he','box','bx','s','pw','gl','gz','ex'])S[k]=o[k];S.souls=o.souls+g;S.s.asc++;S.s.se+=g;
- S.st=S.max=startZone(S.he[2]);S.best=max(S.best,S.max);S.gold=startGold(S.he[1]);for(let z=1;z<S.st;z++)S.gold+=Math.ceil(goldOf(z)*midas())*(z%5?10:1);
+function newRun(g){relics();const o=S;S=fresh();for(const k of['best','tot','q','snd','he','box','bx','s','pw','gl','gz','ex','rl','eq','gem','dbl','sl5','dd','dp','sa','xp','pl','sp','sn','gg'])S[k]=o[k];S.souls=o.souls+g;S.s.asc++;ev('asc');S.s.se+=g;
+ S.st=S.max=startZone(L(2));S.best=max(S.best,S.max);S.gold=startGold(L(1));for(let z=1;z<S.st;z++)S.gold+=Math.ceil(goldOf(z)*midas())*(z%5?10:1);
  S.farm=S.st%5===0;setZone(S.farm?S.st-1:S.st)}
 function glorify(){S.gz=S.zone;const p=H.map((h,i)=>i).filter(i=>i&&S.lv[i]);if(!p.length)return;const i=p[floor(random()*p.length)];S.gl[i]++;setTimeout(()=>say(H[i].n+' est glorifié !'),1500)}
 // déplace vers i une glorification du perso le moins fort
 const glFrom=i=>S.gl.map((g,j)=>j).filter(j=>j&&j!==i&&S.gl[j]).sort((a,b)=>hDps(a)-hDps(b))[0];
 function glMove(i){const j=glFrom(i),c=glCost(i);if(!j||S.souls<c||!S.lv[i])return beep(110,.08,'square');S.souls-=c;S.s.ss+=c;S.gl[j]--;S.gl[i]++;beep(440,.07,'triangle');save(1);ui();glory(1)}
 function glory(keep){const y=$('dlg').scrollTop,t=S.gl.reduce((a,b)=>a+b,0);open_(`<h2>Glorifications</h2><p>${t?`Tu en as <b>${t}</b>. Chacune donne +${Math.round(glP()*100)} % de dégâts à son perso.`:'Bats le boss de la zone 100 pour gagner la première.'} Prochaine : zone ${max(100,S.gz+10)}.</p><p>« Déplacer ici » prend une glorification au perso le moins fort. Il te reste <b>★ ${f(S.souls)}</b>.</p>${H.map((h,i)=>i&&(S.lv[i]||S.gl[i])?`<div class="gr"><span><b>${h.n}</b><br>${S.gl[i]?`${S.gl[i]} · +${Math.round(S.gl[i]*glP()*100)} %`:'Aucune'}</span><button data-g="${i}" ${S.lv[i]&&glFrom(i)&&S.souls>=glCost(i)?'':'disabled'}>Déplacer ici<br>★ ${glCost(i)}</button></div>`:'').reverse().join('')}<button data-a="x">Fermer</button>`);if(keep)$('dlg').scrollTop=y}
-function unbox(){if(!S.box)return;const nv=HE.map((h,i)=>i).filter(i=>!S.he[i]),p=nv.length?nv:HE.map((h,i)=>i).filter(i=>!HE[i].mx||S.he[i]<HE[i].mx),i=p[floor(random()*p.length)],h=HE[i],nw=!S.he[i];S.box--;S.he[i]++;S.s.box++;save(1);ui();beep(520,.3,'triangle');
+function unbox(){if(!S.box)return;const nv=HE.map((h,i)=>i).filter(i=>!S.he[i]),p=nv.length?nv:HE.map((h,i)=>i).filter(i=>!HE[i].mx||S.he[i]<HE[i].mx),i=p[floor(random()*p.length)],h=HE[i],nw=!S.he[i];S.box--;S.he[i]++;S.s.box++;ev('box');save(1);ui();beep(520,.3,'triangle');
  open_(`<div class="ub"><div class="pic ${h.xl?'xl':''}" id="ubp" style="background:${h.k}">${face(h,1)}</div><h2>${h.n}</h2><p><b>${nw?'Nouveau héros !':'Niveau '+S.he[i]}</b><br>${h.d(S.he[i])}</p></div>${S.box?`<button class="g" data-a="box">Ouvrir la suivante (${S.box})</button>`:''}<button ${S.box?'class="l"':'class="g"'} data-a="x">Continuer</button>`);
  if(!still)$('ubp').animate([{transform:'scale(.1) rotate(-25deg)'},{transform:'scale(1.25) rotate(6deg)',offset:.6},{transform:'none'}],520)}
 function train(i){const l=S.he[i],h=HE[i];if(!l||l>=(h.mx||1/0)||S.souls<h.c(l))return beep(110,.08,'square');S.souls-=h.c(l);S.s.ss+=h.c(l);S.he[i]++;beep(440,.07,'triangle');save(1);ui()}
@@ -324,17 +405,19 @@ function stats(){const a=S.s,rows=o=>'<dl>'+o.map(([k,v])=>`<div><dt>${k}</dt><d
  <h3>Combat</h3>${rows([['Meilleure zone',S.best],['Monstres tués',nb(a.kill)],['Boss vaincus',nb(a.boss)],['Boss ratés',nb(a.fail)],['Tes frappes',nb(a.tap)],['Coups critiques',nb(a.crit)],['Plus grosse frappe',f(a.hit)],['Record de dégâts/s',f(a.dps)]])}
  <h3>Pouvoirs lancés</h3>${rows([['Total',nb(S.pw.reduce((x,y)=>x+y,0))],...H.map((h,i)=>[h.sk,nb(S.pw[i])]).filter((x,i)=>S.pw[i])])}
  <h3>Or</h3>${rows([['Or gagné',f(S.tot)],['Or dépensé',f(a.gs)],['Niveaux achetés',nb(a.lvl)]])}
- <h3>Ascensions et héros</h3>${rows([['Ascensions',nb(a.asc)],['Étoiles gagnées',nb(a.se)],['Étoiles dépensées',nb(a.ss)],['Boîtes ouvertes',nb(a.box)],['Glorifications',S.gl.reduce((x,y)=>x+y,0)],['Héros débloqués',S.he.filter(Boolean).length+' / '+HE.length]])}
+ <h3>Ascensions et héros</h3>${rows([['Ascensions',nb(a.asc)],['Étoiles gagnées',nb(a.se)],['Étoiles dépensées',nb(a.ss)],['Boîtes ouvertes',nb(a.box)],['Gemmes gagnées',nb(S.gg)],['Reliques trouvées',S.rl.filter(Boolean).length+' / '+RL.length],['Glorifications',S.gl.reduce((x,y)=>x+y,0)],['Héros débloqués',S.he.filter(Boolean).length+' / '+HE.length]])}
  <h3>Temps</h3>${rows([['Temps de jeu',dur(a.play)],['Absence récompensée',dur(a.off)],['Or gagné en ton absence',f(a.offg)]])}
  <button data-a="x">Fermer</button>`)}
-function menu(){const g=soulsGain();open_(`<h2>Ascension</h2><p>Repars de la zone 1 avec des étoiles permanentes : chacune ajoute ${Math.round(starPct()*100)} % de dégâts. Tes héros et tes boîtes restent.</p><p><b>${f(S.souls)} étoiles</b> en poche, soit ×${f(soul()*100)/1e0>=1e5?f(soul()):soul().toLocaleString('fr-FR')} dégâts. Meilleure zone : ${S.best}.</p><button class="g" data-a="asc" ${g?'':'disabled'}>${g?'Gagner '+f(g)+' étoiles et recommencer':'Atteins la zone '+ascZone()+' pour débloquer'}</button><h2 style="margin-top:22px">Sauvegarde</h2><p>${cloudOk?'Ta partie est sauvegardée sur ton compte.':'Ta partie est gardée seulement sur cet appareil.'}</p><button data-a="sv">Mon code de sauvegarde</button><h2 style="margin-top:22px">Comment jouer</h2><p>Tape sur le monstre pour gagner de l’or, puis recrute l’équipe : elle attaque seule, même en ton absence (8 h max, à moitié du rythme). Les dégâts sont doublés au niveau 10, puis triplés tous les 25 niveaux, ×5 aux niveaux 200, 300, 400… et ×10 tous les 1000 niveaux. Un boss t’attend toutes les 5 zones : 30 secondes pour le battre.</p><p>Dès la zone 50, le boss de chaque dizaine (50, 60, 70…) donne des étoiles tout de suite, à chaque ascension. La première fois que tu bats ce boss, tu gagnes aussi une boîte : un nouveau héros tant qu’il t’en manque, sinon un niveau de héros. Les étoiles dépensées ne comptent plus dans tes dégâts.</p><p>Dès la zone 100, la première victoire sur ce boss glorifie aussi un perso au hasard : +50 % de dégâts, gardés après l’ascension. Tu peux déplacer une glorification avec des étoiles.</p><p>${H.slice(1).map(h=>`<b>${h.sk}</b> (${h.n}) : ${h.d}.`).join('<br>')}</p><button data-a="x">Reprendre</button><button class="l" data-a="r1">Tout effacer</button>`)}
+function menu(){const g=soulsGain();open_(`<h2>Ascension</h2><p>Repars de la zone 1 avec des étoiles permanentes : chacune ajoute ${Math.round(starPct()*100)} % de dégâts. Tes héros, reliques, boîtes et gemmes restent.</p><p><b>${f(S.souls)} étoiles</b> en poche, soit ×${f(soul()*100)/1e0>=1e5?f(soul()):soul().toLocaleString('fr-FR')} dégâts. Meilleure zone : ${S.best}.</p><button class="g" data-a="asc" ${g?'':'disabled'}>${g?'Gagner '+f(g)+' étoiles et recommencer':'Atteins la zone '+ascZone()+' pour débloquer'}</button><h2 style="margin-top:22px">Sauvegarde</h2><p>${cloudOk?'Ta partie est sauvegardée sur ton compte.':'Ta partie est gardée seulement sur cet appareil.'}</p><button data-a="sv">Mon code de sauvegarde</button><h2 style="margin-top:22px">Comment jouer</h2><p>Tape sur le monstre pour gagner de l’or, puis recrute l’équipe : elle attaque seule, même en ton absence (8 h max, à moitié du rythme). Les dégâts sont doublés au niveau 10, puis triplés tous les 25 niveaux, ×5 aux niveaux 200, 300, 400… et ×10 tous les 1000 niveaux. Un boss t’attend toutes les 5 zones : 30 secondes pour le battre.</p><p>Dès la zone 50, le boss de chaque dizaine (50, 60, 70…) donne des étoiles tout de suite, à chaque ascension. La première fois que tu bats ce boss, tu gagnes aussi une boîte : un nouveau héros tant qu’il t’en manque, sinon un niveau de héros. Les étoiles dépensées ne comptent plus dans tes dégâts.</p><p>Dès la zone 100, la première victoire sur ce boss glorifie aussi un perso au hasard : +50 % de dégâts, gardés après l’ascension. Tu peux déplacer une glorification avec des étoiles.</p><p>Dès la zone 75, les boss lâchent parfois une relique. Équipes-en jusqu’à 4 : elles donnent des niveaux bonus à tes héros et renforcent certains persos.</p><p>À gauche de l’arène, le pass : des missions du jour et de la saison, avec 30 paliers de récompenses. À droite, la boutique de gemmes.</p><p>${H.slice(1).map(h=>`<b>${h.sk}</b> (${h.n}) : ${h.d}.`).join('<br>')}</p><button data-a="x">Reprendre</button><button class="l" data-a="r1">Tout effacer</button>`)}
 $('dlg').addEventListener('click',e=>{const a=e.target.dataset?.a;if(e.target===$('dlg')||a==='x')$('dlg').close();
  if(a==='asc'){const g=soulsGain();if(!g)return;$('dlg').close();newRun(g);say('+'+f(g)+' étoiles !');save(1)}
+ {const q=s=>e.target.closest('['+s+']')?.getAttribute(s),b=q('data-b'),p=q('data-p'),k=q('data-s');if(b!=null)buyG(+b);if(a==='sh')shop();if(a==='cl')claim();if(k!=null){S.sn[k]=S.sn[k]===1?2:1;save(1);ui();pass()}
+  if(p!=null&&S.gem>=60){S.gem-=60;S.gl[p]++;beep(660,.12,'triangle');save(1);ui();shop(H[p].n+' est glorifié !')}}
  if(a==='box')unbox();if(a==='gl')glory();const gi=e.target.closest('[data-g]')?.dataset.g;if(gi)glMove(+gi);
  if(a==='sv')saves();if(a==='cp')cpCode(e.target);
  if(a==='ld'){inCode=rdCode($('cin').value);if(!inCode)$('cer').textContent='Ce code n’est pas valide. Vérifie que tu l’as copié en entier.';else{const n=fix(inCode);open_(`<h2>Charger cette partie ?</h2><p>Meilleure zone : <b>${n.best}</b>. Étoiles : <b>${f(n.souls)}</b>.</p><p>Elle remplacera ta partie actuelle (meilleure zone : ${S.best}, étoiles : ${f(S.souls)}).</p><button class="g" data-a="ok">Charger</button><button class="l" data-a="x">Annuler</button>`)}}
  if(a==='ok'&&inCode){S=fix(inCode);inCode=null;$('dlg').close();setZone(min(S.zone,S.max));news();save(1);say('Partie chargée !')}
- if(a==='r1')open_('<h2>Tout effacer ?</h2><p>Ta progression, tes étoiles et tes héros seront perdus définitivement.</p><button class="l" data-a="r2">Oui, tout effacer</button><button data-a="x">Non, continuer</button>');
+ if(a==='r1')open_('<h2>Tout effacer ?</h2><p>Ta progression, tes étoiles, tes héros, tes reliques et tes gemmes seront perdus définitivement.</p><button class="l" data-a="r2">Oui, tout effacer</button><button data-a="x">Non, continuer</button>');
  if(a==='r2'){S=fresh();$('dlg').close();setZone(1);save(1)}});
 $('arena').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=$('arena').getBoundingClientRect();tap((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)});
 $('arena').addEventListener('contextmenu',e=>e.preventDefault());
@@ -343,13 +426,13 @@ H.forEach((h,i)=>{$('b'+i).onclick=()=>buy(i);if(i)$('s'+i).onclick=()=>skill(i)
 document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{S.q=b.dataset.q==='max'?0:+b.dataset.q;ui()});
 $('snd').onclick=()=>{S.snd=!S.snd;ui();beep(440,.08,'triangle')};$('opt').onclick=menu;$('sta').onclick=stats;
 $('prev').onclick=()=>{S.farm=true;setZone(S.zone-1)};$('next').onclick=()=>{const z=S.zone+1;if(z===S.max)S.farm=false;setZone(z)};
-$('tp').onclick=()=>{tab=0;ui();$('shop').scrollTop=0};$('th').onclick=()=>{tab=1;ui();$('shop').scrollTop=0};$('box').onclick=unbox;$('glb').onclick=()=>glory();
+$('tr').onclick=()=>{tab=2;ui();$('shop').scrollTop=0};$('tp').onclick=()=>{tab=0;ui();$('shop').scrollTop=0};$('th').onclick=()=>{tab=1;ui();$('shop').scrollTop=0};$('box').onclick=unbox;$('gmb').onclick=()=>shop();$('psb').onclick=pass;$('gift').addEventListener('pointerdown',catchGift);$('gift').onclick=catchGift;$('glb').onclick=()=>glory();
 $('boss').onclick=()=>{S.farm=false;setZone(S.max)};
 // ---------- Boucle ----------
 let acc=0,at=zer();
-function step(dt){S.s.play+=dt;S.rt+=dt;for(let i=1;i<N;i++){S.act[i]=max(0,S.act[i]-dt);S.cd[i]=max(0,S.cd[i]-dt)}
+function step(dt){S.dbl=max(0,S.dbl-dt);if((gT-=dt)<=0)showGift();S.s.play+=dt;S.rt+=dt;for(let i=1;i<N;i++){S.act[i]=max(0,S.act[i]-dt);S.cd[i]=max(0,S.cd[i]-dt)}
  if(dead){dead-=dt;if(dead<=0)afterDeath();return}
- const T=team(),x2=S.act[2]>0?2:1;S.s.dps=max(S.s.dps,T);for(let i=1;i<N;i++)S.dm[i]+=hDps(i)*eTeam()*x2*dt;
+ const T=team(),x2=(S.act[2]>0?2:1)*(S.dbl>0?2:1);S.s.dps=max(S.s.dps,T);for(let i=1;i<N;i++)S.dm[i]+=hDps(i)*eTeam()*x2*dt;
  hit(T*dt);if(dead)return;
  if(S.act[5]>0){acc+=dt*12;while(acc>=1&&!dead){acc--;tap(.35+random()*.3,.35+random()*.2,1)}acc=min(acc,2)}
  for(let i=1;i<N;i++)if(S.lv[i]&&(at[i]-=dt)<=0){at[i]=1+random()*.6;hop(i);shoot(i)}
@@ -362,7 +445,8 @@ function news(){const p=[];
  if(elon)p.push(`Elon Musk coûte trois fois moins cher : tu récupères <b>${f(elon)} étoile${elon>1?'s':''}</b> payées en trop et tu gardes ses niveaux.`);
  if(onzy)p.push(`Onzy est bien plus fort, mais il coûte maintenant 5e39. Tes anciens niveaux sont remboursés : <b>${f(onzy)} or</b>.`);
  if(oldGl)p.push(`Battre pour la première fois le boss 100, 110, 120… glorifie maintenant un perso au hasard : <b>+50 % de dégâts</b>, gardés après l’ascension. Pour ceux que tu as déjà battus, tu reçois <b>${oldGl} glorification${oldGl>1?'s':''}</b>.`,'Aux niveaux 200, 300, 400… les dégâts d’un perso font ×5 au lieu de ×3.');
- if(p.length)open_(`<h2>Mise à jour</h2>${p.map(t=>`<p>${t}</p>`).join('')}${oldGl?'<button class="g" data-a="gl">Voir mes glorifications</button>':''}<button class="${oldGl?'l':'g'}" data-a="x">Continuer</button>`);refund=onzy=oldGl=elon=0}
+ if(giftG)p.push(`Nouveau : les <b>gemmes</b> et le <b>pass</b>, avec les boutons sur les côtés de l’arène. Pour les boss que tu as déjà battus, tu reçois <b>${giftG} gemmes</b>.`);
+ if(p.length)open_(`<h2>Mise à jour</h2>${p.map(t=>`<p>${t}</p>`).join('')}${oldGl?'<button class="g" data-a="gl">Voir mes glorifications</button>':''}<button class="${oldGl?'l':'g'}" data-a="x">Continuer</button>`);refund=onzy=oldGl=elon=giftG=0}
 const boot=Date.now();
 try{navigator.storage?.persist?.().catch(()=>{})}catch(e){} // demande au navigateur de ne pas effacer la partie
 let last=Date.now();
@@ -379,7 +463,7 @@ function saves(){const c=mkCode();
  <h3>Reprendre une partie</h3><textarea id="cin" rows="3" placeholder="Colle ton code ici" aria-label="Code à charger" autocomplete="off" spellcheck="false"></textarea><p id="cer" class="nt" role="status"></p><button data-a="ld">Charger ce code</button><button class="l" data-a="x">Fermer</button>`);$('cout').value=c}
 async function cpCode(b){const t=$('cout');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.focus();t.select();t.setSelectionRange(0,99999);try{ok=document.execCommand('copy')}catch(_){}}if(ok)S.ex=Date.now();b.textContent=ok?'Code copié':'Copie le code sélectionné'}
 function local(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
-function start(d){if(ready)return;S=fix(d&&d.S||local());const t0=S.t;ready=true;setZone(min(S.zone,S.max));if(t0)back((Date.now()-t0)/1000);news();ui();last=Date.now();setInterval(loop,100);setInterval(save,5000);setInterval(()=>save(1),30000);cloud(t0)}
+function start(d){if(ready)return;S=fix(d&&d.S||local());const t0=S.t;ready=true;setZone(min(S.zone,S.max));if(t0)back((Date.now()-t0)/1000);news();ui();last=Date.now();dates();setInterval(dates,30000);setInterval(loop,100);setInterval(save,5000);setInterval(()=>save(1),30000);cloud(t0)}
 async function cloud(t0){try{const[db,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;const r=db.doc('data/users/'+id+'/save'),s=await r.get();if(s.metadata?.fromCache&&!s.exists)return;
  if(s.exists){const c=s.data();if(c.t>t0+2000){S=fix(JSON.parse(JSON.stringify(c)));const t=S.t;$('dlg').close();setZone(min(S.zone,S.max));back((Date.now()-t)/1000);news();save()}}doc=r;save(1)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save(1)});addEventListener('pagehide',()=>save(1));
