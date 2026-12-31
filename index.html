@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Tape sur les monstres, gagne de l’or et recrute ton équipe.">
 <meta name="theme-color" content="#17195a">
-<meta name="version" content="2026-12-31.4">
+<meta name="version" content="2026-12-31.5">
 <meta property="og:title" content="Clicker des légendes">
 <meta property="og:description" content="Tape sur les monstres, gagne de l’or et recrute ton équipe.">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
@@ -208,7 +208,7 @@ const HE=[
  {n:'Loïc',k:'#4c8a3f',c:l=>l*2,mx:20,mm:30,v:l=>`+${dec(l*.5)} s`,d:l=>`+${dec(l*.5)} s pour les pouvoirs qui durent`},
  {n:'Abe',k:'#c9573a',c:l=>l*2,mx:35,mm:40,v:l=>`${l*2} %`,d:l=>`persos ${l*2} % moins chers`},
  {n:'Thierry',k:'#3f86d6',c:l=>l*2,mx:30,mm:45,v:l=>`+${l} s`,d:l=>`+${l} s pour battre les boss`},
- {n:'El Diablo',k:'#b3202c',c:l=>l*2,mx:30,mm:40,v:l=>`−${l*2} %`,d:l=>`−${l*2} % de PV pour les boss`},
+ {n:'El Diablo',k:'#b3202c',c:l=>l*2,mx:30,mm:40,v:l=>`−${dec(l*1.5)} %`,d:l=>`−${dec(l*1.5)} % de PV pour les boss`},
  {n:'Jojo',k:'#c79a1e',c:l=>l*25,mx:5,mm:7,v:l=>String(10-l),d:l=>`${10-l} monstres par zone au lieu de 10`},
  {n:'T-shirt Balek',k:'#59607a',c:l=>l+1,v:l=>`+${50+l*5} %`,d:l=>`+${50+l*5} % de dégâts par glorification`},
  {n:'Allah',k:'#d9b64a',c:l=>l+1,v:l=>`+${l*2} %`,d:l=>`+${l*2} % d’étoiles à l’ascension`}];
@@ -241,7 +241,7 @@ const rlTxt=(x,l)=>[...x.b.map(([i,n])=>HE[i].n+' +'+n*l+' niv.'),...(x.p||[]).m
 const dec=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1});
 // Effets des héros 5 à 16
 const eTeam=()=>1+L(5)*.06,critX=()=>6+L(6)*.5,critP=()=>.06+L(7)*.01,eAway=()=>1+L(8)*.25,eCd=()=>1-L(9)*.02,eDur=()=>L(10)*.5,
- disc=()=>1-L(11)*.02,bossT=()=>30+L(12),bossHp=()=>1-L(13)*.02,need=()=>10-L(14),glP=()=>.5+L(15)*.05,eAsc=()=>1+L(16)*.02;
+ disc=()=>1-L(11)*.02,bossT=()=>30+L(12),bossHp=()=>1-L(13)*.015,need=()=>10-L(14),glP=()=>.5+L(15)*.05,eAsc=()=>1+L(16)*.02;
 // xl : image avec son décor, montrée en grand à l'ouverture d'une boîte
 const face=(h,big)=>h.im?`<img class="${h.xl?'fr':''}" src="${big&&h.xl||h.im}.webp" alt="" draggable="false">`:`<em>${h.n[0]}</em>`;
 const startGold=l=>l?1000*4**(l-1):0,startZone=l=>1+2*l;
