@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Tape sur les monstres, gagne de l’or et recrute ton équipe.">
 <meta name="theme-color" content="#17195a">
-<meta name="version" content="2026-12-31.3">
+<meta name="version" content="2026-12-31.4">
 <meta property="og:title" content="Clicker des légendes">
 <meta property="og:description" content="Tape sur les monstres, gagne de l’or et recrute ton équipe.">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
@@ -74,7 +74,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #dor{position:absolute;left:10px;top:91px;z-index:5;width:min-content;min-width:44px;text-align:center;background:#fff6c9;color:#6b3d00;border-radius:8px;padding:3px 5px;font:900 12px/1.05 Nunito,system-ui,sans-serif;box-shadow:0 0 10px #ffd75e}
 #app.or{--panel:#a8700a;--card:#8f5a04;--soft:#fff3cf}#app.or #bg{filter:grayscale(1) brightness(1.25)}#app.or #bar{background:#7a4b02}#app.or #more:not([aria-pressed=true]){background:#b87a08}#app.or #all{background:#ffe066}#app.or #all:disabled{background:#8a5a0a;color:#ffe7ad}#app.or .zone>div,#app.or .ico,#app.or #psb,#app.or #gmb{background:#6b4000d9}#app.or .qty button:not([aria-pressed=true]){background:#7a4b02}#app.or .h{box-shadow:inset 0 0 0 2px #ffd75e80;background:linear-gradient(100deg,#8f5a04,#a56a06)}#app.or .h .bar{background:#4a2c00}#app.or #gold,#app.or #list{--gold:#ffe066}#app.or #arena::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 45%,#ffe88acc,#f2a900b8 55%,#c97a00d0);box-shadow:inset 0 0 50px 8px #fff0a099}#app.or #dps{text-shadow:0 1px 2px #000,0 0 5px #0009}
 #pt{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
-.hp .bar #hpg{position:absolute;inset:0;height:100%;width:100%;transform-origin:0 0;background:#ffe9a8;transition:transform .45s .12s ease-out}.hp .bar #hpi{position:relative}
+.hp .bar #hpi{position:relative}
 #mon.low #mw{animation:trem .16s linear infinite}@keyframes trem{0%,100%{translate:-2px 0}50%{translate:2px 1px}}
 #team .in>*{animation:bob 2.1s ease-in-out infinite}#team div:nth-child(2n)>*{animation-duration:2.6s;animation-delay:-.7s}#team div:nth-child(3n)>*{animation-duration:1.8s;animation-delay:-1.1s}@keyframes bob{50%{transform:scale(1.015,.975)}}
 #hur,#rag{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s}#hur{box-shadow:inset 0 0 55px 14px #ff1f3d}#rag{box-shadow:inset 0 0 46px 8px #b46bff}#arena.hurry #hur{animation:puls .8s ease-in-out infinite}#arena.rage #rag{animation:puls 1.1s ease-in-out infinite}@keyframes puls{0%,100%{opacity:.25}50%{opacity:.95}}
@@ -104,7 +104,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 <button id="box" hidden><svg viewBox="0 0 44 36" aria-hidden="true"><path d="M4 16Q4 4 16 4h12q12 0 12 12z" fill="#b8562a"/><path d="M4 16h36v17H4z" fill="#8f3b1c"/><path d="M4 15h36v4H4zM10 5h4v28h-4zM30 5h4v28h-4z" fill="#ffe99a"/><rect x="18" y="12" width="8" height="11" rx="2" fill="#fff"/></svg><span></span></button>
 <div id="side"><button id="boss" hidden>Défier<br>le boss</button></div><div id="dor" hidden></div><div id="dbl" hidden></div>
 <div id="vig"></div><div id="mon"><div id="aura" aria-hidden="true"></div><div id="mw"></div></div>
-<div class="hp"><div class="bar"><u id="hpg"></u><i id="hpi"></i><div id="hpt"></div></div><div class="bar" id="tbar"><i id="ti"></i></div></div>
+<div class="hp"><div class="bar"><i id="hpi"></i><div id="hpt"></div></div><div class="bar" id="tbar"><i id="ti"></i></div></div>
 <div id="team"></div><canvas id="pt" aria-hidden="true"></canvas><div id="iris"></div><div id="hur"></div><div id="rag"></div><div id="cmb" aria-hidden="true"></div><div id="fx" aria-hidden="true"></div><div id="band" aria-hidden="true"></div><div id="msg" aria-live="polite"></div>
 </section>
 <style>
@@ -466,7 +466,7 @@ function equip(k){if(!S.rl[k])return beep(110,.08,'square');if(!S.eq[k]&&S.eq.fi
 function ui(){uiH();{const v=S.best<10;$('psb').hidden=$('gmb').hidden=v;if(!v){$('psb').classList.toggle('w',rdy().some(i=>rew(i)!=='gold'));set($('psb').lastChild,String(lvP()));set($('gmb').lastChild,S.gem<1e4?String(S.gem):f(S.gem))}$('app').classList.toggle('or',dor>0);$('dor').hidden=!(dor>0);if(dor>0)set($('dor'),'OR\u00a0×2 '+Math.ceil(dor)+'\u00a0s');$('dbl').hidden=!(S.dbl>0);if(S.dbl>0)set($('dbl'),'×2 '+Math.ceil(S.dbl/60)+'\u00a0min')}$('opt').classList.toggle('w',ready&&!cloudOk&&S.best>=20&&Date.now()-S.ex>864e5&&Date.now()-boot>2e4);set($('goldv'),f(S.gold));set($('dps'),f(team())+' dég./s · '+f(max(1,tapD()))+'/frappe');
  set($('zn'),BIO[floor((S.zone-1)/5)%5].n+' · Zone '+S.zone);set($('zk'),isBoss()?'Boss':S.zone===S.max?S.kills+'/'+need():'Terminée');
  $('prev').disabled=S.zone<=1;$('next').disabled=S.zone>=S.max;$('boss').hidden=!(S.farm&&S.max%5===0&&S.zone!==S.max);
- $('hpi').style.transform=$('hpg').style.transform=`scaleX(${max(0,m.hp/m.mx)})`;set($('hpt'),m.n+' · '+f(Math.ceil(max(0,m.hp)))+' PV');$('tbar').hidden=!isBoss();if(isBoss())$('ti').style.transform=`scaleX(${max(0,left/bossT())})`;
+ $('hpi').style.transform=`scaleX(${max(0,m.hp/m.mx)})`;set($('hpt'),m.n+' · '+f(Math.ceil(max(0,m.hp)))+' PV');$('tbar').hidden=!isBoss();if(isBoss())$('ti').style.transform=`scaleX(${max(0,left/bossT())})`;
  const nxt=S.lv.findIndex((l,i)=>i&&!l);{const n=skAll().length;$('all').disabled=!n;$('all').hidden=S.lv.filter((l,i)=>i&&l>=10).length<2;set($('all').lastChild,n?n+' prêt'+(n>1?'s':''):'0 prêt')}
  H.forEach((h,i)=>{const c=C[i],l=S.lv[i],n=qty(i),k=cost(i,n);c.e.classList.toggle('off',!l);set(c.l,l?'Niv. '+l:'À recruter');
   set(c.p,i?(l?f(hDps(i))+' dégâts/s':h.sk+' : '+h.d):f(l*mult(l)*soul()*zelda())+' par frappe');c.m.style.transform=`scaleX(${(l-prevMs(l))/(nextMs(l)-prevMs(l))})`;
